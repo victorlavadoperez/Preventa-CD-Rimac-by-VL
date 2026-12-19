@@ -30,6 +30,9 @@ button{cursor:pointer}button.main{background:var(--red);border-color:var(--red);
 #kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;border-radius:8px;overflow:hidden}#kpis button{border:0;border-radius:0;text-align:left;padding:14px 16px;display:grid;gap:2px}#kpis b{font-size:clamp(20px,2.1vw,27px);font-weight:500;line-height:1.1;letter-spacing:-.02em}#kpis span{font-size:14px;color:var(--mut)}#kpis [aria-pressed=true]{background:var(--ink);color:var(--bg)}#kpis [aria-pressed=true] span{color:inherit}
 @media(max-width:960px){#kpis{grid-template-columns:repeat(3,1fr)}}@media(max-width:520px){#kpis{grid-template-columns:1fr 1fr}}
 #fam{margin-top:20px}#scale{display:flex;gap:2px;height:56px}#scale button{min-height:0;height:100%;border:0;border-radius:2px;background:var(--bar);padding:0;min-width:3px}#scale .sel,.b .sel i{background:var(--red)}#read{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px}#read button{background:none;border:0;padding:4px 0;text-align:left;line-height:1.3}#read b{font-weight:500;font-size:20px;display:block}#read .sel b{color:var(--red)}</style>
+<style>#tabs{display:flex;flex-wrap:wrap;gap:4px;margin:16px 0 0;border-bottom:2px solid var(--ink)}#tabs button{border:0;border-radius:8px 8px 0 0;background:none;padding:0 22px;font-weight:500;color:var(--mut)}#tabs [aria-pressed=true]{background:var(--ink);color:var(--bg)}#nabs{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:14px 0 0}#kpis{margin-top:14px}</style>
+<div id="tabs" role="group" aria-label="Pestañas"><button data-t="all" aria-pressed="true">Toda la preventa</button><button data-t="nabs" aria-pressed="false">NABS</button><button data-t="mkp" aria-pressed="false">MKP</button><button data-t="mix" aria-pressed="false">MKP y NABS</button></div>
+<div id="nabs" hidden><span class="seg" id="nseg" role="group" aria-label="Grupo de clientes"></span><span class="mut" id="nabn"></span></div>
 <div id="kpis" role="group" aria-label="Medida que muestran los gráficos"></div>
 <div class="filters" id="filters" hidden></div>
 <style>.ex{padding:0;overflow:hidden}.ex .hd{padding:20px 24px 16px;margin:0}.ex h2{font-size:24px;letter-spacing:-.01em}.ex table{font-size:18px;table-layout:fixed}.ex th,.ex td{padding:14px 24px;text-align:right;border-bottom:1px solid var(--line)}.ex th:first-child,.ex td:first-child{text-align:left;width:34%}.ex thead th{background:light-dark(#16324a,#0e2536);color:#fff;font-size:15px;border:0;padding-block:12px}.ex tbody td:first-child{font-weight:500}.ex tbody tr:last-child td{border:0}.ex tbody tr:hover{background:var(--bg)}.ex tfoot td{border:0;border-top:2px solid light-dark(#16324a,#8fb4cf);background:light-dark(#dfe7ed,#22303b);font-weight:600;font-size:22px;padding-block:16px}@media(max-width:560px){.ex .hd{padding:16px 14px 12px}.ex table{font-size:15px}.ex th,.ex td{padding:12px 6px}.ex th:first-child,.ex td:first-child{padding-left:14px;width:31%;white-space:normal}.ex th:last-child,.ex td:last-child{padding-right:14px}.ex thead th{font-size:13px}.ex tfoot td{font-size:15px}}#pfr{margin-top:16px}.ex [data-c]{position:relative}.ex [data-c] button{all:unset;cursor:pointer}.ex [data-c] button::after{content:'';position:absolute;inset:0}.ex [data-c]:hover{box-shadow:inset 0 0 0 1px var(--red)}.ex [data-c] button:focus-visible::after{outline:2px solid var(--red);outline-offset:-3px}.ex.ex .on[data-c]{background:var(--red);color:var(--on)}
@@ -37,12 +40,12 @@ button{cursor:pointer}button.main{background:var(--red);border-color:var(--red);
 <section id="rep" class="card ex"><div class="hd"><div><h2>Reporte por familia</h2><p class="mut" id="repd"></p></div><button id="bcopy">Copiar tabla</button></div><div class="scroll"><table id="rept"></table></div></section>
 <section id="pfr" class="card ex"><div class="hd"><div><h2>Reporte PFR por unidad de negocio</h2><p class="mut" id="pfrd"></p></div><div class="acts"><label class="mut">Día <select id="day"></select></label><button id="bcopy2">Copiar tablas</button></div></div>
 <div class="pair"><div><h3>HL</h3><div class="scroll"><table id="pfrh"></table></div></div><div><h3>Clientes</h3><div class="scroll"><table id="pfrc"></table></div></div></div>
-<p class="mut">DIA: el día está en dia_b2p. FLEX: no está en dia_b2p, pero sí en dia_o2p. PFR: no está en ninguna, o el cliente no tiene datos en MAESTRO. Selecciona cualquier fila, columna o número de los reportes para ver sus líneas en Detalle calculado.</p></section>
+<p class="mut">DIA: el día está en dia_b2p. FLEX: no está en dia_b2p, pero sí en dia_o2p. PFR: no está en ninguna, o el cliente no tiene datos en MAESTRO. Marca uno o varios números, filas o columnas para ver sus líneas en Detalle calculado; vuelve a hacer clic para desmarcar.</p></section>
 <style>section.t{margin-top:16px}.hd{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:10px}.hd h2{margin:0}.hd input{width:min(320px,100%);font-size:16px}table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}th{font-weight:500;color:var(--mut)}.n{text-align:right}th.r{background:var(--red);color:var(--on)}th button{border:0;background:none;padding:0;min-height:32px;color:inherit;font-size:14px}.pg{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}footer{padding:24px 0 40px}</style>
-<section class="card t" id="detalle"><div class="hd"><h2>Detalle calculado</h2><div class="acts"><input id="q" type="search" placeholder="Buscar pedido, cliente, supervisor o material" aria-label="Buscar en el detalle"><button class="main" id="bexp" hidden>Exportar a Excel</button><button id="bcopy3">Copiar datos</button></div></div><div id="seld"></div><p id="expm" role="status"></p><div class="scroll"><table id="det"></table></div><div class="pg" id="detpg"></div></section>
+<section class="card t" id="detalle"><div class="hd"><h2>Detalle calculado</h2><div class="acts"><input id="q" type="search" placeholder="Buscar pedido, cliente, supervisor o material" aria-label="Buscar en el detalle"><button class="main" id="bexp" hidden>Exportar a Excel</button><button id="bcopy3">Copiar datos</button></div></div><div id="lbar"><button id="lbtn">Cargar lista de clientes</button><button id="pbtn">Cargar lista de pedidos</button><input type="file" id="lfile" accept=".xlsx,.xls,.xlsm,.xlsb,.csv,.txt" hidden><span class="seg" role="group" aria-label="Ver detalle"><button id="dvl" aria-pressed="true">Por material</button><button id="dvp" aria-pressed="false">Por pedido</button></span><span class="mut" id="lmsg" role="status">Sube un Excel con códigos de cliente o con números de pedido (Doc.venta) para ver solo esas líneas.</span></div><details id="lmiss" hidden><summary></summary><div class="scroll"><table id="lmt"></table></div></details><div id="seld"></div><p id="expm" role="status"></p><div class="scroll"><table id="det"></table></div><div class="pg" id="detpg"></div></section>
 <style>.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:20px}.wide{grid-column:1/-1}@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
 .b button{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr) 5em;gap:10px;align-items:center;width:100%;min-height:30px;border:0;background:none;padding:0;text-align:left;font-size:14px}.b button:hover{background:var(--bg)}.b span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.b i{display:block;height:14px;background:var(--bar);border-radius:0 4px 4px 0;min-width:1px}.b em{font-style:normal;text-align:right}.b p{margin-top:8px}@media(max-width:480px){.b button{grid-template-columns:8em minmax(0,1fr) 5em}}@media(pointer:coarse){.b button{min-height:44px}}
-#mapbox{position:relative}#map{width:100%;height:820px;display:block;touch-action:pan-y}#map.z{cursor:grab;touch-action:none}#map.q{cursor:crosshair;touch-action:none}#quadn{margin:10px 0 4px;font-weight:500}#cl{margin:16px 0}#clt{margin:0;font-size:20px;font-weight:500}#cl .acts{flex:0 1 620px;justify-content:flex-end}#cl .acts input{flex:1 1 200px;width:auto}#cls{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:12px}.seg{display:flex}.seg button{border-radius:0}.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0;border-left:0}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}#clm:empty{display:none}#det,#clist{font-size:13px}#det th,#det td,#clist th,#clist td{padding:8px}#det td:nth-child(3),#clist td:nth-child(3),#clist.cli td:nth-child(5),#clist.doc td:nth-child(4),#clist.doc td:nth-child(9){white-space:normal;line-height:1.3;min-width:150px}#clist td.n{white-space:nowrap;min-width:0}#clm{margin-top:10px}#stbox a{color:inherit}#stbox{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:12px}#zin,#zout{font-size:22px;line-height:1;width:44px;padding:0}@media(max-width:600px){#map{height:520px}}#c-sup button{grid-template-columns:minmax(0,18em) minmax(0,1fr) 5em}@media(max-width:600px){#c-sup button{grid-template-columns:8em minmax(0,1fr) 5em}}#tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 10px;border-radius:6px;font-size:13px;max-width:240px;line-height:1.35}#tip.pin{pointer-events:auto;z-index:2}#tip a{color:inherit;display:inline-block;padding:8px 0 2px;font-weight:600}</style>
+#mapbox{position:relative}#map{width:100%;height:820px;display:block;touch-action:pan-y}#map.z{cursor:grab;touch-action:none}#map.q{cursor:crosshair;touch-action:none}#quadn{margin:10px 0 4px;font-weight:500}#cl{margin:16px 0}#clt{margin:0;font-size:20px;font-weight:500}#cl .acts{flex:0 1 620px;justify-content:flex-end}#cl .acts input{flex:1 1 200px;width:auto}#cls{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:12px}.seg{display:flex;flex-wrap:wrap}.seg button:not(:first-child){border-left:0}.seg button{border-radius:0}.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0;border-left:0}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}#clm:empty{display:none}#lbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:12px}#lmsg{flex:1 1 260px}#lmsg.err{color:var(--red);font-weight:500}#lmiss{margin-bottom:12px}#lmiss summary{cursor:pointer;padding:8px 0;font-weight:500}#lmiss .scroll{max-height:260px;overflow:auto}#lmt{font-size:13px}#det,#clist{font-size:13px}#det th,#det td,#clist th,#clist td{padding:8px}#det td:nth-child(3),#clist td:nth-child(3),#clist.cli td:nth-child(5),#clist.doc td:nth-child(4),#clist.doc td:nth-child(9),#det.doc td:nth-child(4),#det.doc td:nth-child(9){white-space:normal;line-height:1.3;min-width:150px}#clist td.n{white-space:nowrap;min-width:0}#clm{margin-top:10px}#stbox a{color:inherit}#stbox{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:12px}#zin,#zout{font-size:22px;line-height:1;width:44px;padding:0}@media(max-width:600px){#map{height:520px}}#c-sup button{grid-template-columns:minmax(0,18em) minmax(0,1fr) 5em}@media(max-width:600px){#c-sup button{grid-template-columns:8em minmax(0,1fr) 5em}}#tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 10px;border-radius:6px;font-size:13px;max-width:240px;line-height:1.35}#tip.pin{pointer-events:auto;z-index:2}#tip a{color:inherit;display:inline-block;padding:8px 0 2px;font-weight:600}</style>
 <div class="grid"><section class="card wide"><div class="hd"><h2 id="mapt"></h2><div class="acts"><button id="quad" class="main" aria-pressed="false">Seleccionar cuadrante</button><button id="poly" class="main" aria-pressed="false">Dibujar polígono</button><button id="pundo" hidden>Borrar último punto</button><button id="pend" class="main" hidden>Terminar polígono</button><button id="zin" aria-label="Acercar mapa">+</button><button id="zout" aria-label="Alejar mapa">−</button><button id="zall">Ver completo</button></div></div><div id="mapbox"><canvas id="map" role="img" aria-label="Ubicación de clientes"></canvas><div id="tip" hidden></div></div><p id="quadn" role="status" hidden></p><div id="cl" hidden><div class="hd"><h3 id="clt">Clientes marcados</h3><div class="acts"><input id="cq" type="search" placeholder="Buscar pedido, cliente, supervisor o material" aria-label="Buscar en los clientes marcados"><button id="cexp" class="main" hidden>Exportar a Excel</button><button id="ccopy">Copiar datos</button></div></div>
 <div id="cls"><span id="cln"></span><span class="seg" role="group" aria-label="Ver"><button id="cvl" aria-pressed="true">Por pedido</button><button id="cvc" aria-pressed="false">Por cliente</button></span><button data-x="off">Quitar selección</button></div>
 <div class="scroll" id="clbox" tabindex="0" aria-label="Clientes marcados"><table id="clist"></table></div><div class="pg" id="clpg"></div><p class="mut" id="clm" role="status"></p></div><p class="mut" id="mapn"></p><div id="stbox"><button id="stbtn">Cargar calles</button><input type="file" id="stfile" accept=".json,.geojson" hidden><span class="mut" id="stmsg" role="status">Para ver calles y avenidas (una sola vez): abre <a href="https://overpass-api.de/api/interpreter?data=%5Bout%3Ajson%5D%5Btimeout%3A180%5D%3Bway%5Bhighway~%22%5E%28motorway%7Ctrunk%7Cprimary%7Csecondary%7Ctertiary%7Cresidential%7Cunclassified%7Cliving_street%29%24%22%5D%28-12.14%2C-77.11%2C-11.90%2C-76.92%29%3Bout%20geom%3B" target="_blank" rel="noopener">las calles de la zona</a>, guarda la página con Ctrl+S como calles.json y cárgala con este botón.</span></div></section></div>
@@ -129,7 +132,7 @@ const NM='Sin dato en maestro';
 const VER='2026-12-18-d';
 // Versión web sin datos: cada usuario carga su Excel y todo queda en su navegador.
 const WEB=!!window.SIN_DATOS;
-let base,T,rows=[],S={m:'hl',f:{},g:'sup',sort:'hl',desc:true,sp:0,dp:0,q:''},src,custom=false,pts=[],cur=[];
+let base,T,rows=[],allRows=[],S={tab:'all',nab:'any',m:'hl',f:{},g:'sup',sort:'hl',desc:true,sp:0,dp:0,q:''},src,custom=false,pts=[],cur=[];
 const say=(t,err)=>{$('msg').hidden=!t;$('msg').textContent=t||'';$('msg').className=err?'err':''};
 const fdate=d=>/^\d{4}-/.test(d)?d.split('-').reverse().join('/'):d||'Sin fecha';
 
@@ -173,12 +176,26 @@ let repRows=[];
 // ---- selección: una celda de un reporte filtra solo el Detalle calculado
 const cellHtml=(tag,c,u,k,v)=>`<${tag} data-c="${c}" data-u="${esc(u)}" data-k="${k}"><button>${esc(v)}</button></${tag}>`;
 const unitOf=x=>x.uni;
-const inSel=x=>{const s=S.sel;return !s||(s.c==='map'?s.ids.has(x.cli):s.c==='rep'?x.fam===s.u:(!s.u||unitOf(x)===s.u)&&(!s.k||kind(x,S.day)===s.k))};
-function mark(){const s=S.sel;for(const e of document.querySelectorAll('[data-c]')){const d=e.dataset;e.classList.toggle('on',!!s&&s.c===d.c&&(s.u&&s.k?d.u===s.u&&d.k===s.k:s.u?d.u===s.u:d.k===s.k))}}
-function pick(c,u,k){const s=S.sel;S.sel=(!u&&!k)||(s&&s.c===c&&s.u===u&&s.k===k)?null:{c,u,k};S.dp=0;if(S.sel)S.q=$('q').value='';mark();detail();draw()}
+// selección múltiple: fam = familias marcadas; pfr = celdas unidad|tipo. Dentro de un reporte se suman; entre los dos reportes se cruzan
+const inSel=x=>{const s=S.sel;return !s||(s.ids?s.ids.has(s.by==='ped'?key(x.ped):x.cli):(!s.fam.size||s.fam.has(x.fam))&&(!s.pfr.size||s.pfr.has(unitOf(x)+'|'+kind(x,S.day))))};
+const units=()=>[...new Set(cur.map(unitOf))];
+const atoms=(u,k)=>(u?[u]:units()).flatMap(a=>(k?[k]:KS).map(b=>a+'|'+b));
+function mark(){const s=S.sel?.c==='cells'?S.sel:null;for(const e of document.querySelectorAll('[data-c]')){const {c,u,k}=e.dataset;
+  e.classList.toggle('on',!!s&&(c==='rep'?!!u&&s.fam.has(u):s.pfr.size>0&&atoms(u,k).every(q=>s.pfr.has(q))))}}
+function pick(c,u,k){
+  const s=c&&S.sel?.c==='cells'?S.sel:{c:'cells',fam:new Set,pfr:new Set};
+  if(c==='rep'){if(!u)s.fam.clear();else s.fam.delete(u)||s.fam.add(u)}
+  else if(c==='pfr'){const q=atoms(u,k),on=q.every(x=>s.pfr.has(x));if(!u&&!k)s.pfr.clear();else for(const x of q)on?s.pfr.delete(x):s.pfr.add(x)}
+  S.sel=s.fam.size||s.pfr.size?s:null;S.dp=0;if(S.sel)S.q=$('q').value='';mark();detail();draw()}
+function selName(s){
+  if(s.ids)return s.u;
+  const U=units(),by=U.map(u=>[u,KS.filter(k=>s.pfr.has(u+'|'+k))]).filter(x=>x[1].length),same=by.length===U.length&&new Set(by.map(x=>x[1].join())).size===1;
+  const p=same?(by[0][1].length===KS.length?[]:[by[0][1].join(' y ')]):by.map(([u,k])=>k.length===KS.length?u:u+' '+k.join(' y '));
+  const cut=l=>l.length>4?l.slice(0,4).join(' + ')+` y ${l.length-4} más`:l.join(' + ');
+  return [cut(p),cut([...s.fam])].filter(Boolean).join(' / ')||'Todas las unidades'}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-c]');if(t)pick(t.dataset.c,t.dataset.u,t.dataset.k);
   const b=e.target.closest('[data-x]')?.dataset.x;if(b==='off')pick('','','');if(b==='go')$('detalle').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
-let detSeen=false,detRows=[],detName='';
+let detSeen=false,detRows=[],detName='',detDocs=null;
 const io=new IntersectionObserver(e=>{detSeen=e.at(-1).isIntersecting;$('float').hidden=!S.sel||detSeen},{rootMargin:'0px 0px -45% 0px'});io.observe($('detalle'));
 function report(t){
   const g=group(cur,'fam').sort((x,y)=>x.k.localeCompare(y.k,'es')),f=v=>v.toFixed(2);
@@ -196,7 +213,7 @@ const DAYS={LU:'Lunes',MA:'Martes',MI:'Miércoles',JU:'Jueves',VI:'Viernes',SA:'
 const hasDay=(v,d)=>(String(v??'').toUpperCase().match(/../g)||[]).includes(d);
 const kind=(x,d)=>hasDay(x.c[8],d)?'DIA':hasDay(x.c[9],d)?'FLEX':'PFR';
 // Día por defecto: el día en que se creó la mayoría de las líneas (columna Creado el).
-function orderDay(){const n={};for(const x of rows)n[x.r[39]]=(n[x.r[39]]||0)+1;const d=Object.entries(n).sort((a,b)=>b[1]-a[1])[0]?.[0];
+function orderDay(){const n={};for(const x of allRows)n[x.r[39]]=(n[x.r[39]]||0)+1;const d=Object.entries(n).sort((a,b)=>b[1]-a[1])[0]?.[0];
   return /^\d{4}-\d\d-\d\d$/.test(d)?['DO','LU','MA','MI','JU','VI','SA'][new Date(d+'T00:00:00Z').getUTCDay()]:'LU'}
 let pfrRows=[];
 function pfr(){
@@ -233,8 +250,8 @@ function draw(){
   const fit=Math.min((W-2*pad)/Math.max((M.o1-M.o0)*k,.004),(H-2*pad)/Math.max(M.a1-M.a0,.004)),cx=(M.o0+M.o1)/2,cy=(M.a0+M.a1)/2,mx=Math.max(pts[0]?.[S.m]||0,1e-9),s=fit*V.z,big=Math.min(2,Math.sqrt(V.z));
   V.x=Math.max(-W*(V.z-1)/2,Math.min(W*(V.z-1)/2,V.x));V.y=Math.max(-H*(V.z-1)/2,Math.min(H*(V.z-1)/2,V.y));$('map').classList.toggle('z',V.z>1);$('zout').disabled=$('zall').disabled=V.z===1;$('zin').disabled=V.z>=32;
   g.lineWidth=1;
-  const real=tiles(g,W,H,k,s,cx,cy,D);streets(g,W,H,k,s,cx,cy,pick,real);const qs=S.sel?.c==='map'?S.sel:null;
-  for(const p of pts){p.W=W;p.H=H;p.x=W/2+V.x+(p.lo-cx)*k*s;p.y=H/2+V.y-(p.la-cy)*s;p.R=(2.6+Math.sqrt(Math.max(0,p[S.m])/mx)*18)*big;if(p.x<-40||p.y<-40||p.x>W+40||p.y>H+40)continue;g.beginPath();g.arc(p.x,p.y,p.R,0,7);g.globalAlpha=qs&&!qs.ids.has(p.cid)?(real||ST?.2:.12):real||ST?.68:.5;g.fillStyle=red;g.fill();g.globalAlpha=.8;g.strokeStyle=card;g.stroke()}
+  const real=tiles(g,W,H,k,s,cx,cy,D);streets(g,W,H,k,s,cx,cy,pick,real);const qs=S.sel?.ids?S.sel:null;
+  for(const p of pts){p.W=W;p.H=H;p.x=W/2+V.x+(p.lo-cx)*k*s;p.y=H/2+V.y-(p.la-cy)*s;p.R=(2.6+Math.sqrt(Math.max(0,p[S.m])/mx)*18)*big;if(p.x<-40||p.y<-40||p.x>W+40||p.y>H+40)continue;g.beginPath();g.arc(p.x,p.y,p.R,0,7);g.globalAlpha=qs&&!(qs.cids||qs.ids).has(p.cid)?(real||ST?.2:.12):real||ST?.68:.5;g.fillStyle=red;g.fill();g.globalAlpha=.8;g.strokeStyle=card;g.stroke()}
   g.globalAlpha=1;names(g,W,H,k,s,cx,cy,ink,card);const by=new Map;for(const p of pts){if(p.x<0||p.y<0||p.x>W||p.y>H)continue;if(/\d/.test(p.dis))continue;const q=norm(p.dis);let a=by.get(q);if(!a)by.set(q,a={x:[],y:[],n:{}});a.n[p.dis]=(a.n[p.dis]||0)+1;a.x.push(p.x);a.y.push(p.y)}
   const med=a=>a.sort((x,y)=>x-y)[a.length>>1],used=[];g.font='500 14px Geist,sans-serif';g.textAlign='center';g.lineJoin='round';
   for(const [,a] of [...by].filter(b=>!real&&b[1].x.length>=5&&(!ST||V.z<4)).sort((x,y)=>y[1].x.length-x[1].x.length).slice(0,25)){const n=Object.entries(a.n).sort((x,y)=>y[1]-x[1])[0][0],w=g.measureText(n).width/2+4,x=Math.min(W-w,Math.max(w,med(a.x))),y=Math.min(H-8,Math.max(14,med(a.y)));if(used.some(u=>Math.abs(u.x-x)<u.w+w&&Math.abs(u.y-y)<18))continue;used.push({x,y,w});g.lineWidth=4;g.strokeStyle=card;g.strokeText(n,x,y);g.fillStyle=ink;g.fillText(n,x,y)}
@@ -359,15 +376,46 @@ function summary(){
 const nd=v=>v===null?'#N/D':v===''?'':v,detHtml=l=>`<thead><tr><th>Doc.venta</th><th>Cliente</th><th class="r">supervisor</th><th>Material</th><th class="n">Cantidad</th><th>UM</th>${RED.map((h,i)=>i===5?'':`<th class="r ${i<2?'n':''}">${h}</th>`).join('')}</tr></thead><tbody>${l.map(x=>`<tr><td>${esc(x.ped)}</td><td>${esc(x.cliente)}</td><td>${esc(x.sup)}</td><td>${esc(x.mat)}</td><td class="n">${N0.format(x.r[34])}</td><td>${esc(x.r[35])}</td>${x.c.map((v,i)=>i===5?'':i<2?`<td class="n">${N3.format(v)}</td>`:`<td>${esc(nd(v))}</td>`).join('')}</tr>`).join('')}</tbody>`;
 const find=(l,s)=>{const q=norm(s);return q?l.filter(x=>norm(x.ped+' '+x.cliente+' '+x.sup+' '+x.mat).includes(q)):l};
 function detail(){
-  const q=norm(S.q),base0=S.sel?cur.filter(inSel):cur,l=q?base0.filter(x=>norm(x.ped+' '+x.cliente+' '+x.sup+' '+x.mat).includes(q)):base0;
-  const t=blank();l.forEach(x=>add(t,x));fin(t);const s=S.sel,name=s?(s.c==='rep'?s.u:[s.u,s.k].filter(Boolean).join(', ')):'Toda la preventa';
+  const base0=S.sel?cur.filter(inSel):cur,doc=S.dv==='doc';let l=find(base0,S.q);if(doc&&S.q){const hit=new Set(l.map(x=>x.ped));l=base0.filter(x=>hit.has(x.ped))}
+  const D=doc?docs(l):null;detDocs=D;$('dvl').setAttribute('aria-pressed',!doc);$('dvp').setAttribute('aria-pressed',doc);$('det').className=doc?'doc':'';listInfo();
+  const t=blank();l.forEach(x=>add(t,x));fin(t);const s=S.sel,name=s?selName(s):('Toda la preventa '+tabName()).trim();
   const nums=`${N2.format(t.hl)} HL, ${N0.format(t.caj)} cajas, ${N0.format(t.cli)} clientes`;
   $('expm').textContent='';detRows=l;detName=s?name:'';$('bexp').disabled=$('bcopy3').disabled=!l.length;
   $('seld').innerHTML=`<span><b>${esc(name)}</b>: ${nums}</span>${s?'<button data-x="off">Ver todo</button>':''}`;
   $('float').innerHTML=s?`<span><b>${esc(name)}</b>: ${nums}</span><button data-x="go">Ver detalle</button><button data-x="off">Quitar</button>`:'';$('float').hidden=!s||detSeen;
-  $('det').innerHTML=detHtml(l.slice(S.dp*25,S.dp*25+25));
-  pager('detpg',S.dp,l.length,25,'dp');clients();
+  $('det').innerHTML=doc?docHtml(D.slice(S.dp*25,S.dp*25+25)):detHtml(l.slice(S.dp*25,S.dp*25+25));
+  pager('detpg',S.dp,(D||l).length,25,'dp');clients();
 }
+// ---- lista de clientes desde Excel: reconoce la columna con más códigos conocidos, tenga el título que tenga
+const code=v=>{const m=String(v??'').trim().replace(/\.0+$/,'').match(/^0*(\d{5,10})(?!\d)/);return m?m[1]:''};
+function readList(sheets,by){
+  const ped=by==='ped',known=ped?new Set(allRows.map(x=>key(x.ped))):new Set([...T.maestro.keys(),...allRows.map(x=>x.cli)]);let best=null;
+  for(const g of sheets){const w=Math.max(0,...g.slice(0,200).map(r=>r?.length||0));
+    for(let c=0;c<w;c++){const s=new Set;let k=0,ten=0;for(const r of g){const v=code(r?.[c]);if(v&&!s.has(v)){s.add(v);if(known.has(v))k++;if(v.length===10)ten++}}
+      const bonus=(ped?/docventa|pedido|documento|orden/:/client|solic|codigo|^cod/).test(norm(g[0]?.[c]))?.5:0,p=k+bonus+(ped?ten*1e-6:0);
+      if((k||ped&&ten)&&(!best||p>best.k))best={k:p,ids:s}}}
+  if(!best)throw Error(ped?'No encontré números de pedido en el archivo. Incluye una columna con el Doc.venta, por ejemplo 7703435863.':'No encontré códigos de cliente en el archivo. Incluye una columna con los códigos, por ejemplo 12754199.');
+  return best.ids}
+function listInfo(){const s=S.sel?.c==='list'?S.sel:null,m=$('lmiss'),ped=s?.by==='ped',M=$('lmsg');M.className='mut';
+  $('lbtn').textContent=(s&&!ped?'Cambiar':'Cargar')+' lista de clientes';$('pbtn').textContent=(ped?'Cambiar':'Cargar')+' lista de pedidos';
+  if(!s){m.hidden=true;M.textContent='Sube un Excel con códigos de cliente o con números de pedido (Doc.venta) para ver solo esas líneas.';return}
+  const has=new Set(cur.map(x=>ped?key(x.ped):x.cli)),no=s.no=[...s.ids].filter(c=>!has.has(c)),de=tabName()?' de '+tabName():'',ok=s.ids.size-no.length;
+  M.textContent=ped?`${s.file}: ${plural(s.ids.size,'pedido','pedidos')}, ${plural(ok,'encontrado','encontrados')} y ${plural(no.length,'no encontrado','no encontrados')}${tabName()?' en '+tabName():' en la preventa'}.`:`${s.file}: ${plural(s.ids.size,'cliente','clientes')}, ${N0.format(ok)} con pedido y ${N0.format(no.length)} sin pedido${de}.`;
+  m.hidden=!no.length;m.querySelector('summary').textContent=ped?`Ver ${plural(no.length,'pedido no encontrado','pedidos no encontrados')}`:`Ver ${plural(no.length,'cliente','clientes')} sin pedido`;
+  $('lmt').innerHTML=`<thead><tr>${misHead().map(t=>`<th>${t}</th>`).join('')}</tr></thead><tbody>${missing().slice(0,500).map(r=>`<tr>${r.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody>`}
+const misHead=()=>S.sel?.by==='ped'?['Doc.venta','Situación','Cliente','Supervisor']:['Código','Supervisor','Zona','Unidad de negocio','dia_b2p','dia_o2p'];
+// clientes sin pedido, o pedidos que no están (o que no llevan productos de la pestaña abierta)
+function missing(){const s=S.sel;if(!s?.no)return[];
+  if(s.by==='ped'){const at=new Map(allRows.map(x=>[key(x.ped),x]));return s.no.map(c=>{const x=at.get(c);return x?[c,tabName()?'Está en la preventa, pero no en este grupo de '+tabName():'Fuera del filtro',x.cliente,x.sup]:[c,'No está en la preventa cargada','','']})}
+  return s.no.map(c=>{const q=T.maestro.get(c);return q?[c,q[5],q[7],q[6],q[1],q[2]]:[c,NM,'','','','']})}
+let lby='cli';
+$('pbtn').onclick=()=>{lby='ped';$('lfile').click()};
+$('lbtn').onclick=()=>{lby='cli';$('lfile').click()};
+$('lfile').onchange=async e=>{const f=e.target.files[0];if(!f)return;const M=$('lmsg');M.className='mut';M.textContent='Leyendo la lista…';await paint();
+  try{let g;if(/\.(csv|txt)$/i.test(f.name))g=[text(await f.text())];else{await lib();let wb;try{wb=XLSX.read(await f.arrayBuffer())}catch{throw Error('No se pudo abrir el archivo. Usa un Excel (.xlsx o .xls) o un .csv.')}g=wb.SheetNames.map(n=>aoa(wb.Sheets[n]))}
+    const by=lby,ids=readList(g,by),ped=by==='ped';S.sel={c:'list',by,u:ped?'Lista de pedidos':'Lista de clientes',n:'Lista',file:f.name,ids,...(ped?{cids:new Set(allRows.filter(x=>ids.has(key(x.ped))).map(x=>x.cli))}:{})};S.dp=0;S.q=$('q').value='';mark();detail();draw()}
+  catch(x){M.className='err';M.textContent=x.message}e.target.value=''};
+for(const [b,v] of[['dvl','mat'],['dvp','doc']])$(b).onclick=()=>{S.dv=v;S.dp=0;detail()};
 // lista de clientes marcados con cuadrante o polígono
 const CLH=['Código','Cliente','Dirección','Distrito','Supervisor','HL','Cajas','Pallets','Pedidos','Valor neto'];let clRows=[];
 // una fila por documento de venta: suma sus materiales
@@ -376,6 +424,7 @@ const plural=(n,u,m)=>`${N0.format(n)} ${n===1?u:m}`,uniq=(l,f)=>[...new Set(l.m
 function docs(list){const m=new Map;for(const x of list){const k=x.ped+'|'+x.cli;m.has(k)?m.get(k).push(x):m.set(k,[x])}
   return [...m.values()].map(l=>{const x=l[0],t=blank();l.forEach(y=>add(t,y));const mt=uniq(l,y=>y.mat),um=uniq(l,y=>y.r[35]);
     return [x.ped,x.cliente,x.sup,mt.length===1?mt[0]:mt.length+' materiales',t.caj,um.length===1?um[0]:'Varias',t.hl,t.pal,uniq(l,y=>y.fam).sort().join(', '),x.zon,x.uni,nd(x.c[8]),nd(x.c[9]),x.dis,x.r[30],t.val]})}
+const docHtml=l=>`<thead><tr>${DOH.map((t,i)=>`<th class="${i===2||i>5&&i<13?'r ':''}${DON[i]?'n':''}">${t}</th>`).join('')}</tr></thead><tbody>${l.map(c=>`<tr>${c.map((v,i)=>DON[i]?`<td class="n">${DON[i].format(v)}</td>`:`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody>`;
 let clLines=[],docRows=[];
 function clients(){
   const on=S.sel?.c==='map';$('cl').hidden=!on;if(!on){clRows=[];clLines=[];docRows=[];$('clist').innerHTML='';return}
@@ -385,12 +434,12 @@ function clients(){
   $('clm').textContent='';$('cexp').disabled=$('ccopy').disabled=!clLines.length;$('cvl').setAttribute('aria-pressed',!byCli);$('cvc').setAttribute('aria-pressed',byCli);
   $('cln').innerHTML=all.length?`<b>${esc(S.sel.n)}</b>: ${N2.format(t.hl)} HL, ${N0.format(t.caj)} cajas, ${plural(t.cli,'cliente','clientes')}, ${N2.format(t.pal)} pallets, ${plural(t.ped,'pedido','pedidos')}`:'No hay clientes dentro de la zona marcada.';
   const n=(byCli?clRows:docRows).length,p=S.cp=Math.min(S.cp||0,Math.max(0,Math.ceil(n/25)-1)),s=p*25;
-  $('clist').className=byCli?'cli':'doc';$('clist').innerHTML=!byCli?`<thead><tr>${DOH.map((t,i)=>`<th class="${i===2||i>5&&i<13?'r ':''}${DON[i]?'n':''}">${t}</th>`).join('')}</tr></thead><tbody>${docRows.slice(s,s+25).map(c=>`<tr>${c.map((v,i)=>DON[i]?`<td class="n">${DON[i].format(v)}</td>`:`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody>`:`<thead><tr>${CLH.map((t,i)=>`<th class="r ${i>4?'n':''}">${t}</th>`).join('')}</tr></thead><tbody>${clRows.slice(s,s+25).map(c=>`<tr>${c.map((v,i)=>i>4?`<td class="n">${F[i-5].format(v)}</td>`:`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+  $('clist').className=byCli?'cli':'doc';$('clist').innerHTML=!byCli?docHtml(docRows.slice(s,s+25)):`<thead><tr>${CLH.map((t,i)=>`<th class="r ${i>4?'n':''}">${t}</th>`).join('')}</tr></thead><tbody>${clRows.slice(s,s+25).map(c=>`<tr>${c.map((v,i)=>i>4?`<td class="n">${F[i-5].format(v)}</td>`:`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody>`;
   pager('clpg',p,n,25,'cp')}
 $('cq').oninput=e=>{S.cq=e.target.value;S.cp=0;clients()};
 for(const [b,v] of[['cvl','lin'],['cvc','cli']])$(b).onclick=()=>{S.cv=v;S.cp=0;clients()};
 function quality(){
-  const a=group(rows.filter(x=>!num(T.cajas.get(key(x.r[2]))?.[2])),'mat').sort((x,y)=>y.hl-x.hl),b=group(rows.filter(x=>x.c[5]===null),'cliente').sort((x,y)=>y.hl-x.hl),c=group(rows.filter(x=>x.c[2]===null),'mat');
+  const a=group(allRows.filter(x=>!num(T.cajas.get(key(x.r[2]))?.[2])),'mat').sort((x,y)=>y.hl-x.hl),b=group(allRows.filter(x=>x.c[5]===null),'cliente').sort((x,y)=>y.hl-x.hl),c=group(allRows.filter(x=>x.c[2]===null),'mat');
   const tb=(g,n)=>`<div class="scroll"><table><thead><tr><th>${n}</th><th class="n">Líneas</th><th class="n">HL</th></tr></thead><tbody>${g.slice(0,10).map(x=>`<tr><td style="white-space:normal">${esc(x.k)}</td><td class="n">${x.n}</td><td class="n">${N2.format(x.hl)}</td></tr>`).join('')}</tbody></table></div>${g.length>10?`<p class="mut">y ${g.length-10} más</p>`:''}`,s=g=>N1.format(g.reduce((t,x)=>t+x.hl,0));
   $('qa').innerHTML=(a.length?`<div><p><b>${a.length} ${a.length===1?'material':'materiales'} sin CJ/PAL en VALORES.</b> Sus ${s(a)} HL cuentan 0 pallets.</p>${tb(a,'Material')}</div>`:'<p>Todos los materiales tienen CJ/PAL.</p>')+(b.length?`<div><p><b>${b.length} ${b.length===1?'cliente no está':'clientes no están'} en MAESTRO.</b> Sus ${s(b)} HL salen como “${NM}”.</p>${tb(b,'Cliente')}</div>`:'<p>Todos los clientes están en MAESTRO.</p>')+(c.length?`<div><p><b>${c.length} ${c.length===1?'material':'materiales'} sin familia en VALORES.</b></p>${tb(c,'Material')}</div>`:'');
 }
@@ -425,11 +474,29 @@ async function workbook(f){
   if(mm)out.maestro=maestroRows(aoa(wb.Sheets[mm]));
   return out}
 const idb=(mode,fn)=>new Promise((ok,no)=>{setTimeout(()=>no(Error('tiempo')),4000);const o=indexedDB.open('preventa',1);o.onupgradeneeded=()=>o.result.createObjectStore('h');o.onerror=no;o.onsuccess=()=>{const t=o.result.transaction('h',mode),q=fn(t.objectStore('h'));t.oncomplete=()=>ok(q.result);t.onerror=no}});
+// ---- pestañas por grupo de familias. NABS = Gaseosas y Agua; MKP = familia MP (marketplace)
+const TABS={nabs:{n:'NABS',f:['Gaseosas','Agua'],d:'Gaseosas o Agua'},mkp:{n:'MKP',f:['MP'],d:'productos MKP (familia MP)'},mix:{n:'MKP y NABS',f:['MP','Gaseosas','Agua'],d:'MKP, Gaseosas o Agua'}};
+const tabName=()=>TABS[S.tab]?.n||'';
+function applyTab(){
+  const t=TABS[S.tab],box=$('nabs');box.hidden=!t;
+  for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-pressed',b.dataset.t===S.tab);
+  if(!t){rows=allRows;return}
+  if(S.tab!=='mix'&&S.nab==='both')S.nab='any';
+  const buy=new Set,other=new Set,N=new Set,K=new Set;
+  for(const x of allRows){t.f.includes(x.fam)?buy.add(x.cli):other.add(x.cli);if(TABS.nabs.f.includes(x.fam))N.add(x.cli);if(TABS.mkp.f.includes(x.fam))K.add(x.cli)}
+  const G={any:buy,only:new Set([...buy].filter(c=>!other.has(c))),both:new Set([...N].filter(c=>K.has(c)))},ok=G[S.nab],tot=new Set(allRows.map(x=>x.cli)).size,mix=S.tab==='mix';
+  rows=allRows.filter(x=>t.f.includes(x.fam)&&ok.has(x.cli));
+  const B=[['any',mix?'Compran MKP o NABS':'Compran '+t.n],...(mix?[['both','Compran los dos']]:[]),['only',mix?'Solo compran MKP y/o NABS':'Solo compran '+t.n]];
+  $('nseg').innerHTML=B.map(([k,n])=>`<button data-g="${k}" aria-pressed="${S.nab===k}">${n} (${N0.format(G[k].size)})</button>`).join('');
+  $('nabn').textContent=`${N0.format(ok.size)} de ${N0.format(tot)} clientes `+(S.nab==='any'?`piden ${t.d}.`:S.nab==='both'?'piden al menos un producto MKP y también Gaseosas o Agua.':`piden únicamente ${t.d}, nada de otras familias.`)+' Todo lo de abajo cuenta solo esos productos.'}
+const goTab=()=>{S.f={};if(S.sel?.c!=='list')S.sel=null;S.sp=S.dp=S.cp=0;S.q=$('q').value='';applyTab();render()};
+$('tabs').onclick=e=>{const t=e.target.closest('button')?.dataset.t;if(t&&t!==S.tab){S.tab=t;S.nab='any';goTab()}};
+$('nseg').onclick=e=>{const g=e.target.closest('button')?.dataset.g;if(g&&g!==S.nab){S.nab=g;goTab();$('nseg').querySelector(`[data-g=${g}]`).focus()}};
 let now=null;
 function use(d,name,when){
   now={raw:d.raw,name,when,own:d!==base};T={cajas:index(base.cajas),familias:index(base.familias),maestro:index(base.maestro)};
-  rows=build(d.raw);S.day=S.auto=orderDay();S.sel=null;src=name;custom=d!==base;S.sp=S.dp=0;$('app').hidden=false;$('bbase').hidden=!custom&&!WEB&&!base.mod;
-  $('src').textContent=`${name}: ${N0.format(rows.length)} líneas, entrega ${[...new Set(rows.map(x=>x.ent))].slice(0,3).join(', ')}${when?', cargada el '+when:''}`;
+  allRows=build(d.raw);applyTab();S.day=S.auto=orderDay();if(S.sel?.c!=='list')S.sel=null;else if(S.sel.cids)S.sel.cids=new Set(allRows.filter(x=>S.sel.ids.has(key(x.ped))).map(x=>x.cli));src=name;custom=d!==base;S.sp=S.dp=0;$('app').hidden=false;$('bbase').hidden=!custom&&!WEB&&!base.mod;
+  $('src').textContent=`${name}: ${N0.format(allRows.length)} líneas, entrega ${[...new Set(allRows.map(x=>x.ent))].slice(0,3).join(', ')}${when?', cargada el '+when:''}`;
   render();quality()}
 let ready,busy=false;
 async function take(get,name){
@@ -443,7 +510,7 @@ async function take(get,name){
     if(d.raw){use({raw:d.raw},name,when);try{await idb('readwrite',s=>s.put({d:{raw:d.raw},name,when,ver:VER},'last'))}catch{kept=false}}
     else if(now)use(now.own?{raw:now.raw}:base,now.name,now.when);
     else throw Error(`Se guardó ${extra.join(' y ')}. Ahora carga la hoja PREVENTA.`);
-    say(`Listo: ${N0.format(rows.length)} líneas calculadas.${extra.length?' Se actualizó '+extra.join(' y ')+(d.maestro?` (${N0.format(d.maestro.length)} clientes)`:'')+'.':''}${kept?'':' No se pudo guardar en este navegador; al recargar tendrás que cargarla otra vez.'}`)}
+    say(`Listo: ${N0.format(allRows.length)} líneas calculadas.${extra.length?' Se actualizó '+extra.join(' y ')+(d.maestro?` (${N0.format(d.maestro.length)} clientes)`:'')+'.':''}${kept?'':' No se pudo guardar en este navegador; al recargar tendrás que cargarla otra vez.'}`)}
   catch(e){say((e.message||'No se pudo leer el archivo.')+' Se mantiene la hoja anterior.',true)}
   busy=false;$('file').value='';$('paste').value=''}
 const fromFile=f=>f&&take(async()=>/\.(csv|txt)$/i.test(f.name)?{raw:sheetRows(text(await f.arrayBuffer().then(b=>{try{return new TextDecoder('utf-8',{fatal:true}).decode(b)}catch{return new TextDecoder('windows-1252').decode(b)}})))}:workbook(f),f.name);
@@ -457,20 +524,20 @@ $('bbase').onclick=async()=>{try{await idb('readwrite',s=>{if(WEB)return s.clear
 const full=list=>[[...HEAD,...RED],...list.map(x=>[...x.r,...x.c.map(v=>v===null?'#N/D':v)])];
 const asText=l=>full(l).map(r=>r.map((v,i)=>DATES.includes(i)?fdate(v).replace('Sin fecha',''):String(v).replace(/[\t\r\n]+/g,' ')));
 copyBtn('ccopy',()=>(S.cv==='cli'?[CLH,...clRows]:[DOH,...docRows]).map(r=>r.map(v=>String(v).replace(/[\t\r\n]+/g,' '))),'clist');
-copyBtn('bcopy3',()=>full(detRows).map(r=>r.map((v,i)=>DATES.includes(i)?fdate(v).replace('Sin fecha',''):String(v).replace(/[\t\r\n]+/g,' '))),'det');
+copyBtn('bcopy3',()=>detDocs?[DOH,...detDocs].map(r=>r.map(v=>String(v).replace(/[\t\r\n]+/g,' '))):full(detRows).map(r=>r.map((v,i)=>DATES.includes(i)?fdate(v).replace('Sin fecha',''):String(v).replace(/[\t\r\n]+/g,' '))),'det');
 (async()=>{const dl=WEB?{save:async o=>{const l=document.createElement('a');l.href=URL.createObjectURL(o.data);l.download=o.filename;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(l.href),6e4)}}:await window.claude?.use?.('downloads');if(!dl)return;
-  const save=async(list,file,hoja,note,grid)=>{const n=list.length;note('Preparando el Excel…');await paint();try{await lib();
+  const save=async(list,file,hoja,note,grid,extra)=>{const n=list.length;note('Preparando el Excel…');await paint();try{await lib();
     const ser=s=>/^\d{4}-\d\d-\d\d$/.test(s)?Date.parse(s+'T00:00:00Z')/864e5+25569:s,g=grid||full(list).map((r,j)=>j?r.map((v,i)=>DATES.includes(i)?ser(v):v):r);
     const ws=XLSX.utils.aoa_to_sheet(g);if(!grid)for(let i=1;i<=n;i++)for(const c of DATES){const q=ws[XLSX.utils.encode_cell({r:i,c})];if(q&&q.t==='n')q.z='dd/mm/yyyy'}
     ws['!cols']=g[0].map((h,i)=>({wch:Math.min(40,Math.max(h.length,...g.slice(1,200).map(r=>String(r[i]).length))+2)}));ws['!autofilter']={ref:ws['!ref']};
-    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,hoja);
+    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,hoja);if(extra)XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(extra),S.sel?.by==='ped'?'NO ENCONTRADOS':'SIN PEDIDO');
     await dl.save({filename:file,data:new Blob([XLSX.write(wb,{type:'array',bookType:'xlsx',compression:true})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})});note(`Excel listo: ${N0.format(n)} ${grid?(hoja==='PEDIDOS'?'pedidos':'clientes'):'líneas'}.`)}
   catch(e){console.error(e);note('No se descargó el archivo. Puedes intentarlo de nuevo o usar Copiar datos.',true)}};
-  const ent=()=>[...new Set(detRows.map(x=>x.ent))].length===1?' '+detRows[0].ent.replaceAll('/','-'):'';
+  const ent=()=>(tabName()&&' '+tabName())+entF(),entF=()=>[...new Set(detRows.map(x=>x.ent))].length===1?' '+detRows[0].ent.replaceAll('/','-'):'';
   $('bdown').hidden=$('bexp').hidden=$('cexp').hidden=false;
   $('cexp').onclick=()=>{const c=S.cv==='cli',note=t=>$('clm').textContent=t;c?save(clRows,`Clientes ${S.sel.n}${ent()}.xlsx`,'CLIENTES',note,[CLH,...clRows]):save(docRows,`Pedidos ${S.sel.n}${ent()}.xlsx`,'PEDIDOS',note,[DOH,...docRows])};
-  $('bdown').onclick=()=>save(rows,'Preventa calculada.xlsx','PREVENTA',say);
-  $('bexp').onclick=()=>save(detRows,('Detalle '+detName.replace('+','y').replace(/[^\p{L}\d ]/gu,'')+ent()).replace(/ +/g,' ').trim()+'.xlsx','DETALLE',t=>$('expm').textContent=t);
+  $('bdown').onclick=()=>save(allRows,'Preventa calculada.xlsx','PREVENTA',say);
+  $('bexp').onclick=()=>{const g=detDocs&&[DOH,...detDocs],no=S.sel?.c==='list'&&S.sel.no.length?[misHead(),...missing()]:null,note=t=>$('expm').textContent=t;save(detDocs||detRows,((detDocs&&S.sel?.by!=='ped'?'Pedidos ':detDocs?'':'Detalle ')+detName.replace(/\+/g,'y').slice(0,70).replace(/[^\p{L}\d ]/gu,'')+ent()).replace(/ +/g,' ').trim()+'.xlsx',detDocs?'PEDIDOS':'DETALLE',note,g,no)};
 })().catch(()=>{});
 // ---- calles incluidas: [nombres],[clase,nombre,x,y,dx,dy…] en 1e-5 grados
 async function loadStreets(){if(WEB||ST)return;try{$('stbtn').hidden=true;$('stmsg').textContent='Cargando calles y avenidas…';
@@ -478,7 +545,7 @@ async function loadStreets(){if(WEB||ST)return;try{$('stbtn').hidden=true;$('stm
   setStreets(w.map(([c,n,...p])=>{let x=0,y=0;return[c,nm[n],p.map((v,i)=>i%2?(y+=v)/1e5:(x+=v)/1e5)]}));draw()}
   catch{$('stbtn').hidden=false;$('stmsg').textContent='No se pudieron cargar las calles. Recarga la página.'}}
 // ---- inicio
-addEventListener('claude:export',e=>{const o=x=>Object.fromEntries([...HEAD.map((h,i)=>[h+(HEAD.indexOf(h)<i?' '+i:''),x.r[i]]),...RED.map((h,i)=>[h,x.c[i]??'#N/D'])]);e.detail.setRows('#det',rows.map(o))});
+addEventListener('claude:export',e=>{const o=x=>Object.fromEntries([...HEAD.map((h,i)=>[h+(HEAD.indexOf(h)<i?' '+i:''),x.r[i]]),...RED.map((h,i)=>[h,x.c[i]??'#N/D'])]);e.detail.setRows('#det',allRows.map(o))});
 ready=(async()=>{if(WEB){base={cajas:[],familias:[],maestro:[]};let last;
   try{const w=await idb('readonly',s=>s.get('calles'));if(w)setStreets(w);const t=await idb('readonly',s=>s.get('tablas'));if(t)base=t;last=await idb('readonly',s=>s.get('last'))}catch{}
   if(last?.d?.raw)use(last.d,last.name,last.when);else $('src').textContent='Carga tu Excel para empezar.';return}
