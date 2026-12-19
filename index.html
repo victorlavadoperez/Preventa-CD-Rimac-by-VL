@@ -4,6 +4,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#f7f7f8,#1e2023);--ink:light-dark(#111213,#f1f2f3);--mut:light-dark(#55595f,#a5a9b0);--line:light-dark(#cdd0d4,#34373c);--bar:light-dark(#4a4f57,#9aa0a9);--red:light-dark(#d3180c,#ff5a4a);--on:light-dark(#fff,#141517)}
+:root{--land:light-dark(#dfe3e0,#1b1e21);--r0:light-dark(#e8892b,#b5651d);--r1:light-dark(#f2b04a,#8f6a2c);--r2:light-dark(#ecd08a,#6b5a38);--r3:light-dark(#fff,#565c63);--r4:light-dark(#fff,#3d4248)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
@@ -22,12 +23,12 @@ button{cursor:pointer}button.main{background:var(--red);border-color:var(--red);
 <section id="load" class="card"><p><b>Cargar hoja nueva.</b> La primera vez sube el Excel completo (PREVENTA, VALORES y MAESTRO). Después bastan las columnas A hasta AQ con la fila de títulos.</p><div class="ld">
 <label id="drop"><input type="file" id="file" accept=".xlsx,.xls,.xlsm,.xlsb,.csv,.txt"><b>Elegir archivo</b> o arrastrarlo aquí (.xlsx, .xls, .csv)</label>
 <textarea id="paste" aria-label="Pegar desde Excel" placeholder="O pega aquí las celdas copiadas de Excel (Ctrl+V)"></textarea></div>
-<p class="mut">Si el archivo también trae las hojas VALORES o MAESTRO, se usan esas versiones; si no, las que ya están guardadas. Los datos quedan solo en este navegador: no se suben a ningún servidor.</p></section>
+<p class="mut">Para actualizar clientes, carga también aquí el archivo MAESTRO. Si el Excel trae las hojas VALORES o MAESTRO, se usan esas versiones. Los datos quedan solo en este navegador: no se suben a ningún servidor.</p></section>
 <p id="msg" role="status" hidden></p></div></header>
 <main id="app" hidden>
 <style>.filters{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:16px}#rep{margin-top:16px}
-#kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;border-radius:8px;overflow:hidden}#kpis button{border:0;border-radius:0;text-align:left;padding:14px 16px;display:grid;gap:2px}#kpis b{font-size:clamp(20px,2.3vw,30px);font-weight:500;line-height:1.1;letter-spacing:-.02em}#kpis span{font-size:14px;color:var(--mut)}#kpis [aria-pressed=true]{background:var(--ink);color:var(--bg)}#kpis [aria-pressed=true] span{color:inherit}
-@media(max-width:860px){#kpis{grid-template-columns:repeat(3,1fr)}}@media(max-width:520px){#kpis{grid-template-columns:1fr 1fr}}
+#kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;border-radius:8px;overflow:hidden}#kpis button{border:0;border-radius:0;text-align:left;padding:14px 16px;display:grid;gap:2px}#kpis b{font-size:clamp(20px,2.1vw,27px);font-weight:500;line-height:1.1;letter-spacing:-.02em}#kpis span{font-size:14px;color:var(--mut)}#kpis [aria-pressed=true]{background:var(--ink);color:var(--bg)}#kpis [aria-pressed=true] span{color:inherit}
+@media(max-width:960px){#kpis{grid-template-columns:repeat(3,1fr)}}@media(max-width:520px){#kpis{grid-template-columns:1fr 1fr}}
 #fam{margin-top:20px}#scale{display:flex;gap:2px;height:56px}#scale button{min-height:0;height:100%;border:0;border-radius:2px;background:var(--bar);padding:0;min-width:3px}#scale .sel,.b .sel i{background:var(--red)}#read{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px}#read button{background:none;border:0;padding:4px 0;text-align:left;line-height:1.3}#read b{font-weight:500;font-size:20px;display:block}#read .sel b{color:var(--red)}</style>
 <div id="kpis" role="group" aria-label="Medida que muestran los gráficos"></div>
 <div class="filters" id="filters" hidden></div>
@@ -38,11 +39,13 @@ button{cursor:pointer}button.main{background:var(--red);border-color:var(--red);
 <div class="pair"><div><h3>HL</h3><div class="scroll"><table id="pfrh"></table></div></div><div><h3>Clientes</h3><div class="scroll"><table id="pfrc"></table></div></div></div>
 <p class="mut">DIA: el día está en dia_b2p. FLEX: no está en dia_b2p, pero sí en dia_o2p. PFR: no está en ninguna, o el cliente no tiene datos en MAESTRO. Selecciona cualquier fila, columna o número de los reportes para ver sus líneas en Detalle calculado.</p></section>
 <style>section.t{margin-top:16px}.hd{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:10px}.hd h2{margin:0}.hd input{width:min(320px,100%);font-size:16px}table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}th{font-weight:500;color:var(--mut)}.n{text-align:right}th.r{background:var(--red);color:var(--on)}th button{border:0;background:none;padding:0;min-height:32px;color:inherit;font-size:14px}.pg{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}footer{padding:24px 0 40px}</style>
-<section class="card t" id="detalle"><div class="hd"><h2>Detalle calculado</h2><div class="acts"><input id="q" type="search" placeholder="Buscar pedido, cliente o material" aria-label="Buscar en el detalle"><button class="main" id="bexp" hidden>Exportar a Excel</button><button id="bcopy3">Copiar datos</button></div></div><div id="seld"></div><p id="expm" role="status"></p><div class="scroll"><table id="det"></table></div><div class="pg" id="detpg"></div></section>
+<section class="card t" id="detalle"><div class="hd"><h2>Detalle calculado</h2><div class="acts"><input id="q" type="search" placeholder="Buscar pedido, cliente, supervisor o material" aria-label="Buscar en el detalle"><button class="main" id="bexp" hidden>Exportar a Excel</button><button id="bcopy3">Copiar datos</button></div></div><div id="seld"></div><p id="expm" role="status"></p><div class="scroll"><table id="det"></table></div><div class="pg" id="detpg"></div></section>
 <style>.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:20px}.wide{grid-column:1/-1}@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
 .b button{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr) 5em;gap:10px;align-items:center;width:100%;min-height:30px;border:0;background:none;padding:0;text-align:left;font-size:14px}.b button:hover{background:var(--bg)}.b span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.b i{display:block;height:14px;background:var(--bar);border-radius:0 4px 4px 0;min-width:1px}.b em{font-style:normal;text-align:right}.b p{margin-top:8px}@media(max-width:480px){.b button{grid-template-columns:8em minmax(0,1fr) 5em}}@media(pointer:coarse){.b button{min-height:44px}}
-#mapbox{position:relative}#map{width:100%;height:820px;display:block;touch-action:pan-y}#map.z{cursor:grab;touch-action:none}#map.q{cursor:crosshair;touch-action:none}#quadn{margin:10px 0 4px;font-weight:500}#stbox a{color:inherit}#stbox{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:12px}#zin,#zout{font-size:22px;line-height:1;width:44px;padding:0}@media(max-width:600px){#map{height:520px}}#c-sup button{grid-template-columns:minmax(0,18em) minmax(0,1fr) 5em}@media(max-width:600px){#c-sup button{grid-template-columns:8em minmax(0,1fr) 5em}}#tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 10px;border-radius:6px;font-size:13px;max-width:240px;line-height:1.35}#tip.pin{pointer-events:auto;z-index:2}#tip a{color:inherit;display:inline-block;padding:8px 0 2px;font-weight:600}</style>
-<div class="grid"><section class="card wide"><div class="hd"><h2 id="mapt"></h2><div class="acts"><button id="quad" class="main" aria-pressed="false">Seleccionar cuadrante</button><button id="zin" aria-label="Acercar mapa">+</button><button id="zout" aria-label="Alejar mapa">−</button><button id="zall">Ver completo</button></div></div><div id="mapbox"><canvas id="map" role="img" aria-label="Ubicación de clientes"></canvas><div id="tip" hidden></div></div><p id="quadn" role="status" hidden></p><p class="mut" id="mapn"></p><div id="stbox"><button id="stbtn">Cargar calles</button><input type="file" id="stfile" accept=".json,.geojson" hidden><span class="mut" id="stmsg" role="status">Para ver calles y avenidas (una sola vez): abre <a href="https://overpass-api.de/api/interpreter?data=%5Bout%3Ajson%5D%5Btimeout%3A180%5D%3Bway%5Bhighway~%22%5E%28motorway%7Ctrunk%7Cprimary%7Csecondary%7Ctertiary%7Cresidential%7Cunclassified%7Cliving_street%29%24%22%5D%28-12.14%2C-77.11%2C-11.90%2C-76.92%29%3Bout%20geom%3B" target="_blank" rel="noopener">las calles de la zona</a>, guarda la página con Ctrl+S como calles.json y cárgala con este botón.</span></div></section></div>
+#mapbox{position:relative}#map{width:100%;height:820px;display:block;touch-action:pan-y}#map.z{cursor:grab;touch-action:none}#map.q{cursor:crosshair;touch-action:none}#quadn{margin:10px 0 4px;font-weight:500}#cl{margin:16px 0}#clt{margin:0;font-size:20px;font-weight:500}#cl .acts{flex:0 1 620px;justify-content:flex-end}#cl .acts input{flex:1 1 200px;width:auto}#cls{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:12px}.seg{display:flex}.seg button{border-radius:0}.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0;border-left:0}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}#clm:empty{display:none}#det,#clist{font-size:13px}#det th,#det td,#clist th,#clist td{padding:8px}#det td:nth-child(3),#clist td:nth-child(3),#clist.cli td:nth-child(5),#clist.doc td:nth-child(4),#clist.doc td:nth-child(9){white-space:normal;line-height:1.3;min-width:150px}#clist td.n{white-space:nowrap;min-width:0}#clm{margin-top:10px}#stbox a{color:inherit}#stbox{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:12px}#zin,#zout{font-size:22px;line-height:1;width:44px;padding:0}@media(max-width:600px){#map{height:520px}}#c-sup button{grid-template-columns:minmax(0,18em) minmax(0,1fr) 5em}@media(max-width:600px){#c-sup button{grid-template-columns:8em minmax(0,1fr) 5em}}#tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 10px;border-radius:6px;font-size:13px;max-width:240px;line-height:1.35}#tip.pin{pointer-events:auto;z-index:2}#tip a{color:inherit;display:inline-block;padding:8px 0 2px;font-weight:600}</style>
+<div class="grid"><section class="card wide"><div class="hd"><h2 id="mapt"></h2><div class="acts"><button id="quad" class="main" aria-pressed="false">Seleccionar cuadrante</button><button id="poly" class="main" aria-pressed="false">Dibujar polígono</button><button id="pundo" hidden>Borrar último punto</button><button id="pend" class="main" hidden>Terminar polígono</button><button id="zin" aria-label="Acercar mapa">+</button><button id="zout" aria-label="Alejar mapa">−</button><button id="zall">Ver completo</button></div></div><div id="mapbox"><canvas id="map" role="img" aria-label="Ubicación de clientes"></canvas><div id="tip" hidden></div></div><p id="quadn" role="status" hidden></p><div id="cl" hidden><div class="hd"><h3 id="clt">Clientes marcados</h3><div class="acts"><input id="cq" type="search" placeholder="Buscar pedido, cliente, supervisor o material" aria-label="Buscar en los clientes marcados"><button id="cexp" class="main" hidden>Exportar a Excel</button><button id="ccopy">Copiar datos</button></div></div>
+<div id="cls"><span id="cln"></span><span class="seg" role="group" aria-label="Ver"><button id="cvl" aria-pressed="true">Por pedido</button><button id="cvc" aria-pressed="false">Por cliente</button></span><button data-x="off">Quitar selección</button></div>
+<div class="scroll" id="clbox" tabindex="0" aria-label="Clientes marcados"><table id="clist"></table></div><div class="pg" id="clpg"></div><p class="mut" id="clm" role="status"></p></div><p class="mut" id="mapn"></p><div id="stbox"><button id="stbtn">Cargar calles</button><input type="file" id="stfile" accept=".json,.geojson" hidden><span class="mut" id="stmsg" role="status">Para ver calles y avenidas (una sola vez): abre <a href="https://overpass-api.de/api/interpreter?data=%5Bout%3Ajson%5D%5Btimeout%3A180%5D%3Bway%5Bhighway~%22%5E%28motorway%7Ctrunk%7Cprimary%7Csecondary%7Ctertiary%7Cresidential%7Cunclassified%7Cliving_street%29%24%22%5D%28-12.14%2C-77.11%2C-11.90%2C-76.92%29%3Bout%20geom%3B" target="_blank" rel="noopener">las calles de la zona</a>, guarda la página con Ctrl+S como calles.json y cárgala con este botón.</span></div></section></div>
 <section class="card t"><h2>Datos por completar</h2><div class="two" id="qa"></div></section>
 <section id="fam"><h2 id="famt"></h2><div id="scale"></div><div id="read"></div></section>
 <section class="card t"><div class="hd"><h2>Resumen</h2><label class="mut">Agrupar por <select id="group"></select></label></div><div class="scroll"><table id="sum"></table></div><div class="pg" id="sumpg"></div></section>
@@ -96,23 +99,34 @@ function sheetRows(aoa){
   if(!out.length)throw Error('La hoja tiene títulos pero no tiene líneas de pedido.');
   return out;
 }
+// Lee MAESTRO por el nombre de sus títulos (acepta el formato anterior y la descarga nueva con x, y).
+// Solo toma: cliente, dia_b2p, dia_o2p, latitud, longitud, supervisor, unidad_negocio, zona_pem.
+const isMaestro=a=>{const h=(a?.[0]||[]).map(norm);return h.includes('clienteid')&&h.includes('diab2p')};
+function maestroRows(a){
+  const h=(a[0]||[]).map(norm),at=(...n)=>{for(const x of n){const i=h.indexOf(x);if(i>=0)return i}return -1},sid=at('supervisorid');
+  const ix=[at('clienteid'),at('diab2p'),at('diao2p'),at('latitud','y'),at('longitud','x'),at('supervisor','1'),at('unidadnegocio'),at('zonapem')];
+  if(ix[5]<0&&sid>0)ix[5]=sid-1;
+  const bad=['cliente_id','dia_b2p','dia_o2p','latitud (y)','longitud (x)','supervisor','unidad_negocio','zona_pem'].filter((_,i)=>ix[i]<0);
+  if(bad.length)throw Error('Al MAESTRO le faltan columnas: '+bad.join(', ')+'.');
+  return a.slice(1).filter(r=>r&&key(r[ix[0]])).map(r=>ix.map(i=>{const v=r[i]??'';return v==='null'?'':v}));
+}
 function index(rows){const m=new Map;for(const r of rows){const k=key(r[0]);if(k&&!m.has(k))m.set(k,r)}return m}
 // Devuelve las 10 columnas rojas en el orden AR:BA. null = #N/D en Excel.
 function red(r,T){
   const f=num(T.cajas.get(key(r[2]))?.[2]),fam=T.familias.get(key(r[2])),m=T.maestro.get(key(r[28]));
   return [r[34]*r[36]*r[38]/1e5, f?r[34]/f:0, fam?fam[1]:null, ...(m?[m[3],m[4],m[5],m[7],m[6],m[1],m[2]]:Array(7).fill(null))];
 }
-if(typeof module!=='undefined')module.exports={HEAD,RED,sheetRows,index,red,num,date,key,norm};
+if(typeof module!=='undefined')module.exports={maestroRows,isMaestro,HEAD,RED,sheetRows,index,red,num,date,key,norm};
 
 </script><script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const nf=d=>new Intl.NumberFormat('es-PE',{minimumFractionDigits:d,maximumFractionDigits:d}),N0=nf(0),N1=nf(1),N2=nf(2),N3=nf(3);
-const ME={hl:['HL',N1],pal:['Pallets',N1],ped:['Pedidos',N0],cli:['Clientes',N0],val:['Valor neto',N0],imp:['Impuesto',N0]};
+const ME={hl:['HL',N1],caj:['Cajas',N0],pal:['Pallets',N1],ped:['Pedidos',N0],cli:['Clientes',N0],val:['Valor neto',N0]};
 const DI={ent:'Fecha de entrega',fam:'Familia',uni:'Unidad de negocio',sup:'Supervisor',zon:'Zona',dis:'Distrito',b2p:'Día B2P',o2p:'Día O2P',clvt:'ClVt',mr:'MR',se:'SE',mat:'Material',cliente:'Cliente'};
 const NM='Sin dato en maestro';
 // Cambiar al actualizar cajas/familias/maestro: descarta las tablas viejas guardadas en cada navegador.
-const VER='2026-12-18-b';
+const VER='2026-12-18-d';
 // Versión web sin datos: cada usuario carga su Excel y todo queda en su navegador.
 const WEB=!!window.SIN_DATOS;
 let base,T,rows=[],S={m:'hl',f:{},g:'sup',sort:'hl',desc:true,sp:0,dp:0,q:''},src,custom=false,pts=[],cur=[];
@@ -142,11 +156,13 @@ function filters(){ // solo aparece si se filtró con un clic en un gráfico
 }
 function render(){
   cur=rows.filter(x=>pass(x));const t=blank();cur.forEach(x=>add(t,x));fin(t);
-  $('kpis').innerHTML=Object.entries(ME).map(([k,[n,f]])=>`<button id="k-${k}" data-m="${k}" aria-pressed="${S.m===k}"><span>${n}${k==='val'||k==='imp'?' (S/)':''}</span><b>${f.format(t[k])}</b></button>`).join('');
+  // el valor se muestra en millones de soles; al pasar el cursor se ve el monto exacto
+  const mm=v=>(Math.abs(v)<1e5&&v?N3:N2).format(v/1e6)+' M';
+  $('kpis').innerHTML=Object.entries(ME).map(([k,[n,f]])=>`<button id="k-${k}" data-m="${k}" aria-pressed="${S.m===k}" ${k==='val'?`title="S/ ${N2.format(t.val)}"`:''}><span>${k==='val'?'Valor neto (millones S/)':n}</span><b>${k==='val'?mm(t.val):f.format(t[k])}</b></button>`).join('');
   filters();report(t);pfr();
   const F=group(rows.filter(x=>pass(x,'fam')),'fam').sort((a,b)=>b[S.m]-a[S.m]),sum=F.reduce((a,x)=>a+Math.max(0,x[S.m]),0)||1,add1=S.m==='ped'||S.m==='cli';
   const ft=add1?(rows.length?fin((()=>{const a=blank();rows.filter(x=>pass(x,'fam')).forEach(x=>add(a,x));return a})())[S.m]:1)||1:sum;
-  $('famt').textContent=F.length?(add1?`${F[0].k} está en el ${N0.format(F[0][S.m]/ft*100)}% de los ${ME[S.m][0].toLowerCase()}`:`${F[0].k} concentra el ${N0.format(F[0][S.m]/ft*100)}% ${S.m==='hl'?'de los HL':S.m==='pal'?'de los pallets':S.m==='val'?'del valor neto':'del impuesto'}`):'Sin datos con estos filtros';
+  $('famt').textContent=F.length?(add1?`${F[0].k} está en el ${N0.format(F[0][S.m]/ft*100)}% de los ${ME[S.m][0].toLowerCase()}`:`${F[0].k} concentra el ${N0.format(F[0][S.m]/ft*100)}% ${S.m==='hl'?'de los HL':S.m==='caj'?'de las cajas':S.m==='pal'?'de los pallets':S.m==='val'?'del valor neto':'del impuesto'}`):'Sin datos con estos filtros';
   $('scale').innerHTML=F.map(x=>`<button data-d="fam" data-k="${esc(x.k)}" class="${S.f.fam===x.k?'sel':''}" style="flex:${Math.max(x[S.m],0)/sum*100} 1 0" aria-label="${esc(x.k)}" title="${esc(x.k)}: ${unit(x[S.m])}"></button>`).join('');
   $('read').innerHTML=F.map(x=>`<button data-d="fam" data-k="${esc(x.k)}" class="${S.f.fam===x.k?'sel':''}"><b>${unit(x[S.m])}</b>${esc(x.k)} <span class="mut">${N1.format(x[S.m]/ft*100)}%</span></button>`).join('');
   bars('c-sup','sup','supervisor',17);
@@ -205,41 +221,81 @@ function mapData(){
   pts=[...m.values()].map(fin).sort((a,b)=>b[S.m]-a[S.m]);
   const q=(a,f)=>a[Math.min(a.length-1,Math.floor(a.length*f))],la=pts.map(p=>p.la).sort((a,b)=>a-b),lo=pts.map(p=>p.lo).sort((a,b)=>a-b);
   M=pts.length?{a0:q(la,.005),a1:q(la,.995),o0:q(lo,.005),o1:q(lo,.995)}:null;
-  V={z:1,x:0,y:0};unpin();$('mapt').textContent='Dónde están los clientes';
+  V={z:1,x:0,y:0};unpin();if(pol)setTimeout(()=>setPol(false));$('mapt').textContent='Dónde están los clientes';
   draw();
   const out=pts.filter(p=>p.x<0||p.y<0||p.x>p.W||p.y>p.H).length;
   $('mapn').textContent=`Cada punto es un cliente; su tamaño es ${ME[S.m][0].toLowerCase()==='hl'?'HL':ME[S.m][0].toLowerCase()}. Haz clic en un punto para ver su dirección y abrirlo en Google Maps.`+(no.size+out?` ${no.size+out} clientes quedan fuera por ubicación faltante, errada o muy lejana.`:'');
 }
 function draw(){
   const c=$('map'),W=c.clientWidth,H=c.clientHeight,D=devicePixelRatio||1;if(!W)return;c.width=W*D;c.height=H*D;const g=c.getContext('2d');g.scale(D,D);if(!M)return;
-  const st=getComputedStyle(document.body),pick=v=>{const e=document.createElement('i');e.style.color=`var(${v})`;document.body.append(e);const r=getComputedStyle(e).color;e.remove();return r};
-  const red=pick('--red'),ink=pick('--ink'),card=pick('--card'),k=Math.cos(12*Math.PI/180),pad=26;
+  const pick=v=>{const e=document.createElement('i');e.style.color=`var(${v})`;document.body.append(e);const r=getComputedStyle(e).color;e.remove();return r};
+  const red=WEB?'#d3180c':pick('--red'),ink=WEB&&tOk?'#111213':pick('--ink'),card=WEB&&tOk?'#fff':pick('--card'),k=Math.cos(12*Math.PI/180),pad=26;
   const fit=Math.min((W-2*pad)/Math.max((M.o1-M.o0)*k,.004),(H-2*pad)/Math.max(M.a1-M.a0,.004)),cx=(M.o0+M.o1)/2,cy=(M.a0+M.a1)/2,mx=Math.max(pts[0]?.[S.m]||0,1e-9),s=fit*V.z,big=Math.min(2,Math.sqrt(V.z));
   V.x=Math.max(-W*(V.z-1)/2,Math.min(W*(V.z-1)/2,V.x));V.y=Math.max(-H*(V.z-1)/2,Math.min(H*(V.z-1)/2,V.y));$('map').classList.toggle('z',V.z>1);$('zout').disabled=$('zall').disabled=V.z===1;$('zin').disabled=V.z>=32;
   g.lineWidth=1;
-  streets(g,W,H,k,s,cx,cy,ink);const qs=S.sel?.c==='map'?S.sel:null;
-  for(const p of pts){p.W=W;p.H=H;p.x=W/2+V.x+(p.lo-cx)*k*s;p.y=H/2+V.y-(p.la-cy)*s;p.R=(2.6+Math.sqrt(Math.max(0,p[S.m])/mx)*18)*big;if(p.x<-40||p.y<-40||p.x>W+40||p.y>H+40)continue;g.beginPath();g.arc(p.x,p.y,p.R,0,7);g.globalAlpha=qs&&!qs.ids.has(p.cid)?.12:.5;g.fillStyle=red;g.fill();g.globalAlpha=.8;g.strokeStyle=card;g.stroke()}
+  const real=tiles(g,W,H,k,s,cx,cy,D);streets(g,W,H,k,s,cx,cy,pick,real);const qs=S.sel?.c==='map'?S.sel:null;
+  for(const p of pts){p.W=W;p.H=H;p.x=W/2+V.x+(p.lo-cx)*k*s;p.y=H/2+V.y-(p.la-cy)*s;p.R=(2.6+Math.sqrt(Math.max(0,p[S.m])/mx)*18)*big;if(p.x<-40||p.y<-40||p.x>W+40||p.y>H+40)continue;g.beginPath();g.arc(p.x,p.y,p.R,0,7);g.globalAlpha=qs&&!qs.ids.has(p.cid)?(real||ST?.2:.12):real||ST?.68:.5;g.fillStyle=red;g.fill();g.globalAlpha=.8;g.strokeStyle=card;g.stroke()}
   g.globalAlpha=1;names(g,W,H,k,s,cx,cy,ink,card);const by=new Map;for(const p of pts){if(p.x<0||p.y<0||p.x>W||p.y>H)continue;if(/\d/.test(p.dis))continue;const q=norm(p.dis);let a=by.get(q);if(!a)by.set(q,a={x:[],y:[],n:{}});a.n[p.dis]=(a.n[p.dis]||0)+1;a.x.push(p.x);a.y.push(p.y)}
   const med=a=>a.sort((x,y)=>x-y)[a.length>>1],used=[];g.font='500 14px Geist,sans-serif';g.textAlign='center';g.lineJoin='round';
-  for(const [,a] of [...by].filter(b=>b[1].x.length>=5).sort((x,y)=>y[1].x.length-x[1].x.length).slice(0,25)){const n=Object.entries(a.n).sort((x,y)=>y[1]-x[1])[0][0],w=g.measureText(n).width/2+4,x=Math.min(W-w,Math.max(w,med(a.x))),y=Math.min(H-8,Math.max(14,med(a.y)));if(used.some(u=>Math.abs(u.x-x)<u.w+w&&Math.abs(u.y-y)<18))continue;used.push({x,y,w});g.lineWidth=4;g.strokeStyle=card;g.strokeText(n,x,y);g.fillStyle=ink;g.fillText(n,x,y)}
-  const B=box?{x0:box.x0,x1:box.x1,y0:box.y0,y1:box.y1}:qs?{x0:W/2+V.x+(qs.b.o0-cx)*k*s,x1:W/2+V.x+(qs.b.o1-cx)*k*s,y0:H/2+V.y-(qs.b.a1-cy)*s,y1:H/2+V.y-(qs.b.a0-cy)*s}:null;
-  if(B){g.lineWidth=2;g.strokeStyle=ink;g.setLineDash(box?[6,4]:[]);g.strokeRect(Math.min(B.x0,B.x1),Math.min(B.y0,B.y1),Math.abs(B.x1-B.x0),Math.abs(B.y1-B.y0));g.setLineDash([])}
-  geo=(x,y)=>({lo:(x-W/2-V.x)/(k*s)+cx,la:cy-(y-H/2-V.y)/s});
-  const qt=qs&&(()=>{const t=blank();cur.filter(inSel).forEach(x=>add(t,x));return fin(t)})();$('quadn').hidden=!qt;if(qt)$('quadn').textContent=`Cuadrante: ${N0.format(qt.cli)} clientes, ${N2.format(qt.hl)} HL, ${N0.format(qt.caj)} cajas, ${N2.format(qt.pal)} pallets, ${N0.format(qt.ped)} pedidos. El Detalle calculado muestra solo estas líneas.`;
-  g.textAlign='left';const km=[.1,.2,.5,1,2,5,10,20,50].find(v=>v/111.2*s>60)||50,L=km/111.2*s;g.lineWidth=2;g.strokeStyle=ink;g.beginPath();g.moveTo(8,H-8);g.lineTo(8+L,H-8);g.stroke();g.fillStyle=ink;g.fillText(km<1?km*1000+' m':km+' km',8,H-14);
+  for(const [,a] of [...by].filter(b=>!real&&b[1].x.length>=5&&(!ST||V.z<4)).sort((x,y)=>y[1].x.length-x[1].x.length).slice(0,25)){const n=Object.entries(a.n).sort((x,y)=>y[1]-x[1])[0][0],w=g.measureText(n).width/2+4,x=Math.min(W-w,Math.max(w,med(a.x))),y=Math.min(H-8,Math.max(14,med(a.y)));if(used.some(u=>Math.abs(u.x-x)<u.w+w&&Math.abs(u.y-y)<18))continue;used.push({x,y,w});g.lineWidth=4;g.strokeStyle=card;g.strokeText(n,x,y);g.fillStyle=ink;g.fillText(n,x,y)}
+  const px=p=>[W/2+V.x+(p.lo-cx)*k*s,H/2+V.y-(p.la-cy)*s];
+  if(box){g.lineWidth=2;g.strokeStyle=ink;g.setLineDash([6,4]);g.strokeRect(Math.min(box.x0,box.x1),Math.min(box.y0,box.y1),Math.abs(box.x1-box.x0),Math.abs(box.y1-box.y0));g.setLineDash([])}
+  const R=pol?pol:qs?.poly;
+  if(R?.length){g.beginPath();R.forEach((p,i)=>g[i?'lineTo':'moveTo'](...px(p)));if(!pol)g.closePath();else if(pcur)g.lineTo(pcur.x,pcur.y);
+    if(!pol||R.length>2){g.globalAlpha=.08;g.fillStyle=ink;g.fill();g.globalAlpha=1}g.lineWidth=2.5;g.strokeStyle=ink;if(pol)g.setLineDash([6,4]);g.stroke();g.setLineDash([]);
+    if(pol)R.forEach((p,i)=>{g.beginPath();g.arc(...px(p),i?5:7,0,7);g.fillStyle=card;g.fill();g.stroke()})}
+  scr=px;geo=(x,y)=>({lo:(x-W/2-V.x)/(k*s)+cx,la:cy-(y-H/2-V.y)/s});
+  $('quadn').hidden=!pol;
+  g.textAlign='left';const km=[.1,.2,.5,1,2,5,10,20,50].find(v=>v/111.2*s>60)||50,L=km/111.2*s;if(real){g.fillStyle='#fffc';g.fillRect(2,H-30,L+12,28)}g.lineWidth=2;g.strokeStyle=ink;g.beginPath();g.moveTo(8,H-8);g.lineTo(8+L,H-8);g.stroke();g.fillStyle=ink;g.fillText(km<1?km*1000+' m':km+' km',8,H-14);
 }
 // ---- cuadrante: arrastrar un rectángulo elige los clientes de adentro
-let box=null,quad=false,geo=null;
-const setQuad=v=>{quad=v;$('quad').setAttribute('aria-pressed',v);$('quad').textContent=v?'Arrastra sobre el mapa (cancelar)':'Seleccionar cuadrante';$('map').classList.toggle('q',v);if(v)unpin()};
+let box=null,quad=false,geo=null,scr=null;
+const setQuad=v=>{quad=v;$('poly').hidden=v;$('quad').setAttribute('aria-pressed',v);$('quad').textContent=v?'Arrastra sobre el mapa (cancelar)':'Seleccionar cuadrante';$('map').classList.toggle('q',v);if(v)unpin()};
 $('quad').onclick=()=>setQuad(!quad);
 const at=e=>{const b=$('map').getBoundingClientRect();return{x:Math.max(0,Math.min(b.width,e.clientX-b.left)),y:Math.max(0,Math.min(b.height,e.clientY-b.top))}};
 $('map').addEventListener('pointerdown',e=>{if(!quad)return;const p=at(e);box={x0:p.x,y0:p.y,x1:p.x,y1:p.y};$('map').setPointerCapture(e.pointerId)});
 $('map').addEventListener('pointermove',e=>{if(!box)return;const p=at(e);box.x1=p.x;box.y1=p.y;draw()});
 $('map').addEventListener('pointercancel',()=>{box=null;draw()});
 $('map').addEventListener('pointerup',()=>{if(!box)return;const b=box;box=null;if(Math.abs(b.x1-b.x0)<6||Math.abs(b.y1-b.y0)<6){draw();return}
-  const p=geo(Math.min(b.x0,b.x1),Math.max(b.y0,b.y1)),q=geo(Math.max(b.x0,b.x1),Math.min(b.y0,b.y1)),B={o0:p.lo,o1:q.lo,a0:p.la,a1:q.la};
-  S.sel={c:'map',u:'Cuadrante del mapa',b:B,ids:new Set(pts.filter(t=>t.lo>=B.o0&&t.lo<=B.o1&&t.la>=B.a0&&t.la<=B.a1).map(t=>t.cid))};
-  S.dp=0;S.q=$('q').value='';setQuad(false);mark();detail();draw()});
+  const p=geo(Math.min(b.x0,b.x1),Math.max(b.y0,b.y1)),q=geo(Math.max(b.x0,b.x1),Math.min(b.y0,b.y1));
+  setQuad(false);area('Cuadrante',[p,{lo:p.lo,la:q.la},q,{lo:q.lo,la:p.la}])});
+// elige los clientes dentro del contorno (regla par-impar) y filtra el Detalle calculado
+function area(n,poly){
+  const inside=t=>{let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a.la>t.la)!==(b.la>t.la)&&t.lo<(b.lo-a.lo)*(t.la-a.la)/(b.la-a.la)+a.lo)c=!c}return c};
+  S.sel={c:'map',n,u:n+' del mapa',poly,ids:new Set(pts.filter(inside).map(t=>t.cid))};
+  S.dp=S.cp=0;S.q=$('q').value=S.cq=$('cq').value='';mark();detail();draw()}
+// ---- polígono: un clic por esquina; se cierra con doble clic, con el primer punto o con Terminar
+let pol=null,pcur=null;
+const setPol=v=>{if(v){if(quad)setQuad(false);unpin()}pol=v?[]:null;pcur=null;$('poly').setAttribute('aria-pressed',!!v);$('poly').textContent=v?'Cancelar polígono':'Dibujar polígono';$('map').classList.toggle('q',!!v);polBtns();draw()};
+const polBtns=()=>{$('pundo').hidden=!pol?.length;$('pend').hidden=!(pol?.length>2);$('quad').hidden=!!pol;if(pol)$('quadn').hidden=false,$('quadn').textContent=pol.length<3?`Haz clic en cada esquina de la zona (${pol.length} de 3 como mínimo).`:'Sigue marcando esquinas o pulsa Terminar polígono.'};
+const endPol=()=>{const p=pol;if(!p||p.length<3)return;setPol(false);area('Polígono',p)};
+$('poly').onclick=()=>setPol(!pol);$('pend').onclick=endPol;$('pundo').onclick=()=>{pol.pop();draw();polBtns()};
+addEventListener('keydown',e=>{if(!pol)return;if(e.key==='Escape')setPol(false);else if(e.key==='Enter'&&e.target.tagName!=='BUTTON')endPol()});
+function polClick(e){const p=at(e),f=pol[0]&&scr(pol[0]);
+  if(f&&pol.length>2&&Math.hypot(f[0]-p.x,f[1]-p.y)<12)return endPol();
+  const l=pol.at(-1)&&scr(pol.at(-1));if(l&&Math.hypot(l[0]-p.x,l[1]-p.y)<4)return;
+  pol.push(geo(p.x,p.y));draw();polBtns()}
+// ---- mapa de fondo de OpenStreetMap, solo en la versión web (dentro de Claude no se permite cargar imágenes externas)
+const TC=new Map;let tOk=0,tBad=0,tWait=0;
+const tLon=(x,n)=>x/n*360-180,tLat=(y,n)=>Math.atan(Math.sinh(Math.PI*(1-2*y/n)))*180/Math.PI;
+const tX=(lo,n)=>(lo+180)/360*n,tY=(la,n)=>{const q=la*Math.PI/180;return(1-Math.asinh(Math.tan(q))/Math.PI)/2*n};
+function tiles(g,W,H,k,s,cx,cy,D){if(!WEB)return false;
+  const z=Math.max(3,Math.min(19,Math.round(Math.log2(k*s*360/256)+(D>=1.5?.6:0)))),n=2**z,lon=x=>cx+(x-W/2-V.x)/(k*s),lat=y=>cy-(y-H/2-V.y)/s,sx=lo=>W/2+V.x+(lo-cx)*k*s,sy=la=>H/2+V.y-(la-cy)*s;
+  const put=(q,x,y,m)=>{const x0=sx(tLon(x,m)),x1=sx(tLon(x+1,m)),y0=sy(tLat(y,m)),y1=sy(tLat(y+1,m));g.drawImage(q,x0,y0,x1-x0+.5,y1-y0+.5)};
+  // mientras llega el detalle nuevo se ve el nivel anterior
+  g.save();g.globalAlpha=1;let any=false;
+  for(const [key,t] of TC){if(!t.ok||t.z===z||Math.abs(t.z-z)>3)continue;const m=2**t.z;if(sx(tLon(t.x+1,m))<0||sx(tLon(t.x,m))>W||sy(tLat(t.y+1,m))<0||sy(tLat(t.y,m))>H)continue;put(t.i,t.x,t.y,m);any=true}
+  for(let x=Math.floor(tX(lon(0),n));x<=Math.floor(tX(lon(W),n));x++)for(let y=Math.floor(tY(lat(0),n));y<=Math.floor(tY(lat(H),n));y++){
+    const key=z+'/'+x+'/'+y;let t=TC.get(key);
+    if(!t){t={z,x,y,ok:false,i:new Image};TC.set(key,t);t.i.onload=()=>{t.ok=true;tOk++;tNote();again()};t.i.onerror=()=>{tBad++;tNote();setTimeout(()=>TC.delete(key),15e3)};t.i.src='https://tile.openstreetmap.org/'+key+'.png'}
+    if(t.ok){put(t.i,x,y,n);any=true}}
+  if(any){g.globalAlpha=.28;g.fillStyle='#fff';g.fillRect(0,0,W,H)}g.restore();
+  if(TC.size>700)for(const [key,t] of TC){if(TC.size<=500)break;if(t.z!==z)TC.delete(key)}
+  return any}
+const again=()=>{if(!tWait)tWait=setTimeout(()=>{tWait=0;draw()},60)};
+function tNote(){if(tOk){$('stbtn').hidden=true;$('stmsg').innerHTML='Mapa: © colaboradores de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>. Acerca el mapa con + o doble clic para ver el nombre de cada calle.'}
+  else if(tBad===1){$('stbtn').hidden=false;$('stmsg').textContent='No se pudo cargar el mapa de calles. Revisa tu conexión o si la red de tu empresa bloquea openstreetmap.org.'}}
+if(WEB){$('stbtn').hidden=true;$('stmsg').textContent='Cargando el mapa de calles…'}
 // ---- calles (OpenStreetMap): [clase, nombre, [lon,lat,…]] dibujadas por cuadros de 0.01°
 const CL={motorway:0,trunk:0,primary:1,secondary:2,tertiary:3},K0=Math.cos(12*Math.PI/180),TS=.01;
 let ST=null;
@@ -251,18 +307,20 @@ function readStreets(j){
 function setStreets(w){const tiles=new Map,nm=[];
   for(const [c,n,p] of w){const key=Math.floor(p[0]/TS)+','+Math.floor(p[1]/TS);let t=tiles.get(key);if(!t)tiles.set(key,t={P:[0,1,2,3,4].map(()=>new Path2D),b:[1e9,1e9,-1e9,-1e9]});
     for(let i=0;i<p.length;i+=2){t.P[c][i?'lineTo':'moveTo']((p[i]+77)*K0*1e3,-(p[i+1]+12)*1e3);t.b=[Math.min(t.b[0],p[i]),Math.min(t.b[1],p[i+1]),Math.max(t.b[2],p[i]),Math.max(t.b[3],p[i+1])]}
-    if(n){let m=0,L=0,T=0;for(let i=2;i<p.length;i+=2){const l=Math.hypot((p[i]-p[i-2])*K0,p[i+1]-p[i-1]);T+=l;if(l>L){L=l;m=i}}
-      let an=Math.atan2(-(p[m+1]-p[m-1]),(p[m]-p[m-2])*K0);if(an>Math.PI/2)an-=Math.PI;if(an<-Math.PI/2)an+=Math.PI;nm.push({c,n,T,an,lo:(p[m]+p[m-2])/2,la:(p[m+1]+p[m-1])/2})}}
-  nm.sort((x,y)=>x.c-y.c||y.T-x.T);ST={tiles:[...tiles.values()],nm};$('stbtn').textContent='Cambiar calles';$('stmsg').innerHTML='Calles: © colaboradores de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>. Acerca el mapa para ver las calles menores y sus nombres.'}
-function streets(g,W,H,k,s,cx,cy,ink){if(!ST)return;const q=s/1e3,D=devicePixelRatio||1,ox=W/2+V.x-(cx+77)*k*s,oy=H/2+V.y+(cy+12)*s,mg=20/s,o0=cx-(W/2+V.x)/(k*s)-mg,o1=cx+(W/2-V.x)/(k*s)+mg,a1=cy+(H/2+V.y)/s+mg,a0=cy-(H/2-V.y)/s-mg;
-  g.save();g.setTransform(D*q,0,0,D*q,D*ox,D*oy);g.strokeStyle=ink;g.lineCap=g.lineJoin='round';const f=Math.min(3,Math.sqrt(V.z));
+    if(n){const L=[0];for(let i=2;i<p.length;i+=2)L.push(L.at(-1)+Math.hypot((p[i]-p[i-2])*K0,p[i+1]-p[i-1]));const T=L.at(-1),k=Math.max(1,Math.round(T/.006));
+      for(let z=0;z<k;z++){const d=T*(z+.5)/k;let m=1;while(m<L.length-1&&L[m]<d)m++;const u=(d-L[m-1])/(L[m]-L[m-1]||1),i=2*m,X=p[i-2]+(p[i]-p[i-2])*u,Y=p[i-1]+(p[i+1]-p[i-1])*u;
+        let an=Math.atan2(-(p[i+1]-p[i-1]),(p[i]-p[i-2])*K0);if(an>Math.PI/2)an-=Math.PI;if(an<-Math.PI/2)an+=Math.PI;nm.push({c,n,T,an,lo:X,la:Y})}}}
+  nm.sort((x,y)=>x.c-y.c||y.T-x.T);ST={tiles:[...tiles.values()],nm};$('stbtn').hidden=true;$('stmsg').innerHTML='Calles y avenidas: © colaboradores de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>. Se ven todas las calles; acerca el mapa para leer sus nombres.'}
+function streets(g,W,H,k,s,cx,cy,pick,real){if(!ST)return;if(!real){g.fillStyle=pick('--land');g.fillRect(0,0,W,H)}
+  const q=s/1e3,D=devicePixelRatio||1,ox=W/2+V.x-(cx+77)*k*s,oy=H/2+V.y+(cy+12)*s,mg=20/s,o0=cx-(W/2+V.x)/(k*s)-mg,o1=cx+(W/2-V.x)/(k*s)+mg,a1=cy+(H/2+V.y)/s+mg,a0=cy-(H/2-V.y)/s-mg;
+  g.save();g.setTransform(D*q,0,0,D*q,D*ox,D*oy);g.lineCap=g.lineJoin='round';const f=Math.min(4.5,V.z**.6);
   const see=ST.tiles.filter(t=>t.b[2]>o0&&t.b[0]<o1&&t.b[3]>a0&&t.b[1]<a1);
-  for(let c=V.z<2?3:4;c>=0;c--){g.globalAlpha=[.42,.36,.28,.22,.15][c];g.lineWidth=[2.2,1.8,1.4,1,.8][c]*f/q;for(const t of see)g.stroke(t.P[c])}
+  for(let c=4;c>=0;c--){g.strokeStyle=pick('--r'+c);g.lineWidth=(c===4&&V.z<2?.55:[2.8,2.3,1.6,1.1,.8][c]*f)/q;for(const t of see)g.stroke(t.P[c])}
   g.restore();g.globalAlpha=1}
-function names(g,W,H,k,s,cx,cy,ink,card){if(!ST)return;const top=V.z<2?0:V.z<4?1:V.z<8?3:4,used=[];let n=0;g.save();g.font='500 12px Geist,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
-  for(const w of ST.nm){if(w.c>top||n>=60)break;const x=W/2+V.x+(w.lo-cx)*k*s,y=H/2+V.y-(w.la-cy)*s;if(x<20||y<20||x>W-20||y>H-20)continue;
-    if(used.some(u=>Math.hypot(u.x-x,u.y-y)<(u.n===w.n?320:70)))continue;used.push({x,y,n:w.n});n++;
-    g.save();g.translate(x,y);g.rotate(w.an);g.lineWidth=3.5;g.strokeStyle=card;g.strokeText(w.n,0,0);g.globalAlpha=.8;g.fillStyle=ink;g.fillText(w.n,0,0);g.restore()}
+function names(g,W,H,k,s,cx,cy,ink,card){if(!ST)return;const top=V.z<2?1:V.z<4?3:4,max=V.z<2?26:V.z<4?60:110,used=[];let n=0;g.save();g.font='500 12px Geist,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
+  for(const w of ST.nm){if(w.c>top||n>=max)break;const x=W/2+V.x+(w.lo-cx)*k*s,y=H/2+V.y-(w.la-cy)*s;if(x<20||y<20||x>W-20||y>H-20)continue;
+    if(used.some(u=>Math.hypot(u.x-x,u.y-y)<(u.n===w.n?300:V.z<4?78:58)))continue;used.push({x,y,n:w.n});n++;
+    g.save();g.translate(x,y);g.rotate(w.an);g.lineWidth=3.5;g.strokeStyle=card;g.strokeText(w.n,0,0);g.globalAlpha=.85;g.fillStyle=ink;g.fillText(w.n,0,0);g.restore()}
   g.restore()}
 $('stbtn').onclick=()=>$('stfile').click();
 $('stfile').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('stmsg').textContent='Leyendo calles…';await paint();
@@ -272,7 +330,7 @@ $('stfile').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('stmsg')
 // zoom con botones o doble clic; con zoom, se arrastra para moverse
 function zoom(f,px,py){const c=$('map'),W=c.clientWidth,H=c.clientHeight,o=V.z;px??=W/2;py??=H/2;V.z=Math.max(1,Math.min(32,o*f));const q=V.z/o;V.x=(px-W/2)*(1-q)+V.x*q;V.y=(py-H/2)*(1-q)+V.y*q;unpin();draw()}
 $('zin').onclick=()=>zoom(2);$('zout').onclick=()=>zoom(.5);$('zall').onclick=()=>{unpin();V={z:1,x:0,y:0};draw()};
-$('map').addEventListener('dblclick',e=>{const b=$('map').getBoundingClientRect();zoom(2,e.clientX-b.left,e.clientY-b.top)});
+$('map').addEventListener('dblclick',e=>{if(pol){endPol();return}const b=$('map').getBoundingClientRect();zoom(2,e.clientX-b.left,e.clientY-b.top)});
 let grab=null;
 $('map').addEventListener('pointerdown',e=>{if(V.z>1&&!quad){grab={x:e.clientX-V.x,y:e.clientY-V.y};$('map').setPointerCapture(e.pointerId)}});
 for(const n of['pointerup','pointercancel'])$('map').addEventListener(n,()=>grab=null);
@@ -280,8 +338,9 @@ for(const n of['pointerup','pointercancel'])$('map').addEventListener(n,()=>grab
 let pinned=false,down=null;
 const unpin=()=>{pinned=false;$('tip').classList.remove('pin');$('tip').hidden=true};
 $('map').addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY}});
-$('map').addEventListener('click',e=>{if(quad)return;if(down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>5)return;pinned=false;hover(e,true)});
+$('map').addEventListener('click',e=>{if(quad)return;if(down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>5)return;if(pol)return polClick(e);pinned=false;hover(e,true)});
 $('map').addEventListener('pointermove',e=>{if(grab){if(Math.hypot(e.clientX-down.x,e.clientY-down.y)<3)return;V.x=e.clientX-grab.x;V.y=e.clientY-grab.y;unpin();draw();return}
+  if(pol){pcur=at(e);draw();return}
   if(!pinned&&!quad)hover(e,false)});
 function hover(e,pin){
   const b=$('map').getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;let best,bd=1e9;for(const p of pts){const d=Math.hypot(p.x-x,p.y-y)-p.R;if(d<bd){bd=d;best=p}}
@@ -297,16 +356,39 @@ function summary(){
   $('sum').innerHTML=`<thead><tr>${th('k',DI[S.g])}${c.map(([k,[n]])=>th(k,n,1)).join('')}</tr></thead><tbody>${all.slice(S.sp*20,S.sp*20+20).map(x=>`<tr><td>${esc(x.k)}</td>${c.map(([k,[,f]])=>`<td class="n">${(k==='hl'||k==='pal'?N2:f).format(x[k])}</td>`).join('')}</tr>`).join('')}</tbody>`;
   pager('sumpg',S.sp,all.length,20,'sp');
 }
+const nd=v=>v===null?'#N/D':v===''?'':v,detHtml=l=>`<thead><tr><th>Doc.venta</th><th>Cliente</th><th class="r">supervisor</th><th>Material</th><th class="n">Cantidad</th><th>UM</th>${RED.map((h,i)=>i===5?'':`<th class="r ${i<2?'n':''}">${h}</th>`).join('')}</tr></thead><tbody>${l.map(x=>`<tr><td>${esc(x.ped)}</td><td>${esc(x.cliente)}</td><td>${esc(x.sup)}</td><td>${esc(x.mat)}</td><td class="n">${N0.format(x.r[34])}</td><td>${esc(x.r[35])}</td>${x.c.map((v,i)=>i===5?'':i<2?`<td class="n">${N3.format(v)}</td>`:`<td>${esc(nd(v))}</td>`).join('')}</tr>`).join('')}</tbody>`;
+const find=(l,s)=>{const q=norm(s);return q?l.filter(x=>norm(x.ped+' '+x.cliente+' '+x.sup+' '+x.mat).includes(q)):l};
 function detail(){
-  const q=norm(S.q),base0=S.sel?cur.filter(inSel):cur,l=q?base0.filter(x=>norm(x.ped+x.cliente+x.mat).includes(q)):base0,nd=v=>v===null?'#N/D':v===''?'':v;
+  const q=norm(S.q),base0=S.sel?cur.filter(inSel):cur,l=q?base0.filter(x=>norm(x.ped+' '+x.cliente+' '+x.sup+' '+x.mat).includes(q)):base0;
   const t=blank();l.forEach(x=>add(t,x));fin(t);const s=S.sel,name=s?(s.c==='rep'?s.u:[s.u,s.k].filter(Boolean).join(', ')):'Toda la preventa';
   const nums=`${N2.format(t.hl)} HL, ${N0.format(t.caj)} cajas, ${N0.format(t.cli)} clientes`;
   $('expm').textContent='';detRows=l;detName=s?name:'';$('bexp').disabled=$('bcopy3').disabled=!l.length;
   $('seld').innerHTML=`<span><b>${esc(name)}</b>: ${nums}</span>${s?'<button data-x="off">Ver todo</button>':''}`;
   $('float').innerHTML=s?`<span><b>${esc(name)}</b>: ${nums}</span><button data-x="go">Ver detalle</button><button data-x="off">Quitar</button>`:'';$('float').hidden=!s||detSeen;
-  $('det').innerHTML=`<thead><tr><th>Doc.venta</th><th>Cliente</th><th>Material</th><th class="n">Cantidad</th><th>UM</th>${RED.map((h,i)=>`<th class="r ${i<2?'n':''}">${h}</th>`).join('')}</tr></thead><tbody>${l.slice(S.dp*25,S.dp*25+25).map(x=>`<tr><td>${esc(x.ped)}</td><td>${esc(x.cliente)}</td><td>${esc(x.mat)}</td><td class="n">${N0.format(x.r[34])}</td><td>${esc(x.r[35])}</td>${x.c.map((v,i)=>i<2?`<td class="n">${N3.format(v)}</td>`:`<td>${esc(nd(v))}</td>`).join('')}</tr>`).join('')}</tbody>`;
-  pager('detpg',S.dp,l.length,25,'dp');
+  $('det').innerHTML=detHtml(l.slice(S.dp*25,S.dp*25+25));
+  pager('detpg',S.dp,l.length,25,'dp');clients();
 }
+// lista de clientes marcados con cuadrante o polígono
+const CLH=['Código','Cliente','Dirección','Distrito','Supervisor','HL','Cajas','Pallets','Pedidos','Valor neto'];let clRows=[];
+// una fila por documento de venta: suma sus materiales
+const DOH=['Doc.venta','Cliente','supervisor','Material','Cantidad','UM','HL','PALLETS','FAMILIA','zona_pem','unidad_negocio','dia_b2p','dia_o2p','Distrito','Dirección','Valor neto'],DON={4:N0,6:N3,7:N3,15:N2};
+const plural=(n,u,m)=>`${N0.format(n)} ${n===1?u:m}`,uniq=(l,f)=>[...new Set(l.map(f))];
+function docs(list){const m=new Map;for(const x of list){const k=x.ped+'|'+x.cli;m.has(k)?m.get(k).push(x):m.set(k,[x])}
+  return [...m.values()].map(l=>{const x=l[0],t=blank();l.forEach(y=>add(t,y));const mt=uniq(l,y=>y.mat),um=uniq(l,y=>y.r[35]);
+    return [x.ped,x.cliente,x.sup,mt.length===1?mt[0]:mt.length+' materiales',t.caj,um.length===1?um[0]:'Varias',t.hl,t.pal,uniq(l,y=>y.fam).sort().join(', '),x.zon,x.uni,nd(x.c[8]),nd(x.c[9]),x.dis,x.r[30],t.val]})}
+let clLines=[],docRows=[];
+function clients(){
+  const on=S.sel?.c==='map';$('cl').hidden=!on;if(!on){clRows=[];clLines=[];docRows=[];$('clist').innerHTML='';return}
+  const all=cur.filter(x=>S.sel.ids.has(x.cli)),t=blank(),byCli=S.cv==='cli',F=[N2,N0,N2,N0,N2];const hit=new Set(find(all,S.cq||'').map(x=>x.ped));clLines=all.filter(x=>hit.has(x.ped));docRows=docs(clLines);clLines.forEach(x=>add(t,x));fin(t);
+  const m=new Map;for(const x of clLines){let a=m.get(x.cli);if(!a)m.set(x.cli,a={x,...blank()});add(a,x)}
+  clRows=[...m.values()].map(fin).sort((a,b)=>b.hl-a.hl).map(a=>[a.x.cli,a.x.r[29],a.x.r[30],a.x.dis,a.x.sup,a.hl,a.caj,a.pal,a.ped,a.val]);
+  $('clm').textContent='';$('cexp').disabled=$('ccopy').disabled=!clLines.length;$('cvl').setAttribute('aria-pressed',!byCli);$('cvc').setAttribute('aria-pressed',byCli);
+  $('cln').innerHTML=all.length?`<b>${esc(S.sel.n)}</b>: ${N2.format(t.hl)} HL, ${N0.format(t.caj)} cajas, ${plural(t.cli,'cliente','clientes')}, ${N2.format(t.pal)} pallets, ${plural(t.ped,'pedido','pedidos')}`:'No hay clientes dentro de la zona marcada.';
+  const n=(byCli?clRows:docRows).length,p=S.cp=Math.min(S.cp||0,Math.max(0,Math.ceil(n/25)-1)),s=p*25;
+  $('clist').className=byCli?'cli':'doc';$('clist').innerHTML=!byCli?`<thead><tr>${DOH.map((t,i)=>`<th class="${i===2||i>5&&i<13?'r ':''}${DON[i]?'n':''}">${t}</th>`).join('')}</tr></thead><tbody>${docRows.slice(s,s+25).map(c=>`<tr>${c.map((v,i)=>DON[i]?`<td class="n">${DON[i].format(v)}</td>`:`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody>`:`<thead><tr>${CLH.map((t,i)=>`<th class="r ${i>4?'n':''}">${t}</th>`).join('')}</tr></thead><tbody>${clRows.slice(s,s+25).map(c=>`<tr>${c.map((v,i)=>i>4?`<td class="n">${F[i-5].format(v)}</td>`:`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+  pager('clpg',p,n,25,'cp')}
+$('cq').oninput=e=>{S.cq=e.target.value;S.cp=0;clients()};
+for(const [b,v] of[['cvl','lin'],['cvc','cli']])$(b).onclick=()=>{S.cv=v;S.cp=0;clients()};
 function quality(){
   const a=group(rows.filter(x=>!num(T.cajas.get(key(x.r[2]))?.[2])),'mat').sort((x,y)=>y.hl-x.hl),b=group(rows.filter(x=>x.c[5]===null),'cliente').sort((x,y)=>y.hl-x.hl),c=group(rows.filter(x=>x.c[2]===null),'mat');
   const tb=(g,n)=>`<div class="scroll"><table><thead><tr><th>${n}</th><th class="n">Líneas</th><th class="n">HL</th></tr></thead><tbody>${g.slice(0,10).map(x=>`<tr><td style="white-space:normal">${esc(x.k)}</td><td class="n">${x.n}</td><td class="n">${N2.format(x.hl)}</td></tr>`).join('')}</tbody></table></div>${g.length>10?`<p class="mut">y ${g.length-10} más</p>`:''}`,s=g=>N1.format(g.reduce((t,x)=>t+x.hl,0));
@@ -317,7 +399,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(d.m){S.m=S.sort=d.m;S.desc=true;S.sp=0;render()}
   else if(d.d){S.f[d.d]=S.f[d.d]===d.k?'':d.k;S.sp=S.dp=0;render()}
   else if(d.s){S.desc=S.sort===d.s?!S.desc:d.s!=='k';S.sort=d.s;S.sp=0;summary()}
-  else if(d.p){S[d.p]+=+d.v;d.p==='sp'?summary():detail()}
+  else if(d.p){S[d.p]+=+d.v;d.p==='sp'?summary():d.p==='cp'?clients():detail()}
   else if(id==='clear'){S.f={};S.sp=S.dp=0;render()}else return;
   if(id)$(id)?.focus()});
 $('group').innerHTML=Object.entries(DI).map(([k,v])=>`<option value="${k}" ${k===S.g?'selected':''}>${v}</option>`).join('');
@@ -336,27 +418,32 @@ const aoa=ws=>{const g=XLSX.utils.decode_range(ws['!ref']||'A1');g.s.r=g.s.c=0;r
 async function workbook(f){
   await lib();const buf=await f.arrayBuffer(),nm=XLSX.read(buf,{bookSheets:true}).SheetNames,find=n=>nm.find(x=>norm(x)===n),pv=find('preventa'),v=find('valores'),m=find('maestro');
   const wb=XLSX.read(buf,{sheets:pv?[pv,v,m].filter(Boolean):nm}),out={};
-  for(const n of pv?[pv]:nm.filter(n=>n!==v&&n!==m)){try{out.raw=sheetRows(aoa(wb.Sheets[n]));break}catch(e){out.err??=e}}
-  if(!out.raw)throw out.err||Error('El archivo no tiene una hoja de preventa.');delete out.err;
+  const mm=m||(pv?null:nm.find(n=>isMaestro(aoa(wb.Sheets[n]))));
+  for(const n of pv?[pv]:nm.filter(n=>n!==v&&n!==mm)){try{out.raw=sheetRows(aoa(wb.Sheets[n]));break}catch(e){out.err??=e}}
+  if(!out.raw&&!mm&&!v)throw out.err||Error('El archivo no tiene una hoja de preventa.');delete out.err;
   if(v){const a=aoa(wb.Sheets[v]).slice(1);out.cajas=a.filter(r=>key(r[0])).map(r=>[key(r[0]),r[1],r[2]]);out.familias=a.filter(r=>key(r[5])).map(r=>[key(r[5]),r[7]])}
-  if(m)out.maestro=aoa(wb.Sheets[m]).slice(1).filter(r=>key(r[0])).map(r=>[0,7,8,11,12,18,22,23].map(i=>r[i]==='null'?'':r[i]));
+  if(mm)out.maestro=maestroRows(aoa(wb.Sheets[mm]));
   return out}
 const idb=(mode,fn)=>new Promise((ok,no)=>{setTimeout(()=>no(Error('tiempo')),4000);const o=indexedDB.open('preventa',1);o.onupgradeneeded=()=>o.result.createObjectStore('h');o.onerror=no;o.onsuccess=()=>{const t=o.result.transaction('h',mode),q=fn(t.objectStore('h'));t.oncomplete=()=>ok(q.result);t.onerror=no}});
+let now=null;
 function use(d,name,when){
-  T={cajas:index(d.cajas||base.cajas),familias:index(d.familias||base.familias),maestro:index(d.maestro||base.maestro)};
-  rows=build(d.raw);S.day=S.auto=orderDay();S.sel=null;src=name;custom=d!==base;S.sp=S.dp=0;$('app').hidden=false;$('bbase').hidden=!custom&&!WEB;
+  now={raw:d.raw,name,when,own:d!==base};T={cajas:index(base.cajas),familias:index(base.familias),maestro:index(base.maestro)};
+  rows=build(d.raw);S.day=S.auto=orderDay();S.sel=null;src=name;custom=d!==base;S.sp=S.dp=0;$('app').hidden=false;$('bbase').hidden=!custom&&!WEB&&!base.mod;
   $('src').textContent=`${name}: ${N0.format(rows.length)} líneas, entrega ${[...new Set(rows.map(x=>x.ent))].slice(0,3).join(', ')}${when?', cargada el '+when:''}`;
   render();quality()}
 let ready,busy=false;
 async function take(get,name){
   if(busy)return;busy=true;say('Leyendo '+name+' y calculando…');await paint();await ready;
   if(!base){busy=false;say('Faltan los datos de VALORES y MAESTRO. Recarga la página e inténtalo otra vez.',true);return}
-  try{const d=await get();
-    if(WEB){if(d.maestro&&d.cajas){base={cajas:d.cajas,familias:d.familias,maestro:d.maestro};try{await idb('readwrite',s=>s.put(base,'tablas'))}catch{}}
-      else if(!base.maestro.length)throw Error('La primera vez carga el Excel completo, con las hojas PREVENTA, VALORES y MAESTRO. Después bastan las columnas A hasta AQ.')}
-    const when=new Date().toLocaleString('es-PE',{dateStyle:'short',timeStyle:'short'});S.f={};use(d,name,when);
-    let kept=true;try{await idb('readwrite',s=>s.put({d,name,when,ver:VER},'last'))}catch{kept=false}
-    const extra=[d.maestro&&'MAESTRO',d.cajas&&'VALORES'].filter(Boolean);say(`Listo: ${N0.format(rows.length)} líneas calculadas.${extra.length?' También se actualizó '+extra.join(' y ')+'.':''}${kept?'':' No se pudo guardar en este navegador; al recargar tendrás que cargarla otra vez.'}`)}
+  try{const d=await get(),extra=[d.maestro&&'MAESTRO',d.cajas&&'VALORES'].filter(Boolean),when=new Date().toLocaleString('es-PE',{dateStyle:'short',timeStyle:'short'});let kept=true;
+    if(extra.length){if(d.maestro)base.maestro=d.maestro;if(d.cajas){base.cajas=d.cajas;base.familias=d.familias}base.mod=true;
+      try{await idb('readwrite',s=>s.put({ver:VER,cajas:base.cajas,familias:base.familias,maestro:base.maestro},'tablas'))}catch{kept=false}}
+    if(WEB&&(!base.maestro.length||!base.cajas.length))throw Error(extra.length?`Se guardó ${extra.join(' y ')}. Ahora carga el Excel con las hojas PREVENTA y VALORES.`:'La primera vez carga el Excel completo, con las hojas PREVENTA, VALORES y MAESTRO. Después bastan las columnas A hasta AQ.');
+    S.f={};
+    if(d.raw){use({raw:d.raw},name,when);try{await idb('readwrite',s=>s.put({d:{raw:d.raw},name,when,ver:VER},'last'))}catch{kept=false}}
+    else if(now)use(now.own?{raw:now.raw}:base,now.name,now.when);
+    else throw Error(`Se guardó ${extra.join(' y ')}. Ahora carga la hoja PREVENTA.`);
+    say(`Listo: ${N0.format(rows.length)} líneas calculadas.${extra.length?' Se actualizó '+extra.join(' y ')+(d.maestro?` (${N0.format(d.maestro.length)} clientes)`:'')+'.':''}${kept?'':' No se pudo guardar en este navegador; al recargar tendrás que cargarla otra vez.'}`)}
   catch(e){say((e.message||'No se pudo leer el archivo.')+' Se mantiene la hoja anterior.',true)}
   busy=false;$('file').value='';$('paste').value=''}
 const fromFile=f=>f&&take(async()=>/\.(csv|txt)$/i.test(f.name)?{raw:sheetRows(text(await f.arrayBuffer().then(b=>{try{return new TextDecoder('utf-8',{fatal:true}).decode(b)}catch{return new TextDecoder('windows-1252').decode(b)}})))}:workbook(f),f.name);
@@ -365,36 +452,43 @@ $('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('over')};$('
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();fromFile(e.dataTransfer?.files[0])});
 $('paste').addEventListener('paste',e=>{const t=e.clipboardData.getData('text/plain');e.preventDefault();if(t)take(async()=>({raw:sheetRows(text(t))}),'Hoja pegada')});
 if(WEB)$('bbase').textContent='Borrar datos de este navegador';
-$('bbase').onclick=async()=>{if(WEB){try{await idb('readwrite',s=>s.clear())}catch{}location.reload();return}S.f={};use(base,'LA_JOYA.xlsx');say('');try{await idb('readwrite',s=>s.delete('last'))}catch{}};
+$('bbase').onclick=async()=>{try{await idb('readwrite',s=>{if(WEB)return s.clear();s.delete('tablas');return s.delete('last')})}catch{}location.reload()};
 // ---- descarga: todas las columnas A:BA de las líneas indicadas
 const full=list=>[[...HEAD,...RED],...list.map(x=>[...x.r,...x.c.map(v=>v===null?'#N/D':v)])];
+const asText=l=>full(l).map(r=>r.map((v,i)=>DATES.includes(i)?fdate(v).replace('Sin fecha',''):String(v).replace(/[\t\r\n]+/g,' ')));
+copyBtn('ccopy',()=>(S.cv==='cli'?[CLH,...clRows]:[DOH,...docRows]).map(r=>r.map(v=>String(v).replace(/[\t\r\n]+/g,' '))),'clist');
 copyBtn('bcopy3',()=>full(detRows).map(r=>r.map((v,i)=>DATES.includes(i)?fdate(v).replace('Sin fecha',''):String(v).replace(/[\t\r\n]+/g,' '))),'det');
 (async()=>{const dl=WEB?{save:async o=>{const l=document.createElement('a');l.href=URL.createObjectURL(o.data);l.download=o.filename;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(l.href),6e4)}}:await window.claude?.use?.('downloads');if(!dl)return;
-  const save=async(list,file,hoja,note)=>{const n=list.length;note('Preparando el Excel…');await paint();try{await lib();
-    const ser=s=>/^\d{4}-\d\d-\d\d$/.test(s)?Date.parse(s+'T00:00:00Z')/864e5+25569:s,g=full(list).map((r,j)=>j?r.map((v,i)=>DATES.includes(i)?ser(v):v):r);
-    const ws=XLSX.utils.aoa_to_sheet(g);for(let i=1;i<=n;i++)for(const c of DATES){const q=ws[XLSX.utils.encode_cell({r:i,c})];if(q&&q.t==='n')q.z='dd/mm/yyyy'}
+  const save=async(list,file,hoja,note,grid)=>{const n=list.length;note('Preparando el Excel…');await paint();try{await lib();
+    const ser=s=>/^\d{4}-\d\d-\d\d$/.test(s)?Date.parse(s+'T00:00:00Z')/864e5+25569:s,g=grid||full(list).map((r,j)=>j?r.map((v,i)=>DATES.includes(i)?ser(v):v):r);
+    const ws=XLSX.utils.aoa_to_sheet(g);if(!grid)for(let i=1;i<=n;i++)for(const c of DATES){const q=ws[XLSX.utils.encode_cell({r:i,c})];if(q&&q.t==='n')q.z='dd/mm/yyyy'}
     ws['!cols']=g[0].map((h,i)=>({wch:Math.min(40,Math.max(h.length,...g.slice(1,200).map(r=>String(r[i]).length))+2)}));ws['!autofilter']={ref:ws['!ref']};
     const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,hoja);
-    await dl.save({filename:file,data:new Blob([XLSX.write(wb,{type:'array',bookType:'xlsx',compression:true})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})});note(`Excel listo: ${N0.format(n)} líneas.`)}
+    await dl.save({filename:file,data:new Blob([XLSX.write(wb,{type:'array',bookType:'xlsx',compression:true})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})});note(`Excel listo: ${N0.format(n)} ${grid?(hoja==='PEDIDOS'?'pedidos':'clientes'):'líneas'}.`)}
   catch(e){console.error(e);note('No se descargó el archivo. Puedes intentarlo de nuevo o usar Copiar datos.',true)}};
   const ent=()=>[...new Set(detRows.map(x=>x.ent))].length===1?' '+detRows[0].ent.replaceAll('/','-'):'';
-  $('bdown').hidden=$('bexp').hidden=false;
+  $('bdown').hidden=$('bexp').hidden=$('cexp').hidden=false;
+  $('cexp').onclick=()=>{const c=S.cv==='cli',note=t=>$('clm').textContent=t;c?save(clRows,`Clientes ${S.sel.n}${ent()}.xlsx`,'CLIENTES',note,[CLH,...clRows]):save(docRows,`Pedidos ${S.sel.n}${ent()}.xlsx`,'PEDIDOS',note,[DOH,...docRows])};
   $('bdown').onclick=()=>save(rows,'Preventa calculada.xlsx','PREVENTA',say);
   $('bexp').onclick=()=>save(detRows,('Detalle '+detName.replace('+','y').replace(/[^\p{L}\d ]/gu,'')+ent()).replace(/ +/g,' ').trim()+'.xlsx','DETALLE',t=>$('expm').textContent=t);
 })().catch(()=>{});
+// ---- calles incluidas: [nombres],[clase,nombre,x,y,dx,dy…] en 1e-5 grados
+async function loadStreets(){if(WEB||ST)return;try{$('stbtn').hidden=true;$('stmsg').textContent='Cargando calles y avenidas…';
+  const r=await fetch('calles.json');if(!r.ok)throw 0;const [nm,...w]=await r.json();
+  setStreets(w.map(([c,n,...p])=>{let x=0,y=0;return[c,nm[n],p.map((v,i)=>i%2?(y+=v)/1e5:(x+=v)/1e5)]}));draw()}
+  catch{$('stbtn').hidden=false;$('stmsg').textContent='No se pudieron cargar las calles. Recarga la página.'}}
 // ---- inicio
 addEventListener('claude:export',e=>{const o=x=>Object.fromEntries([...HEAD.map((h,i)=>[h+(HEAD.indexOf(h)<i?' '+i:''),x.r[i]]),...RED.map((h,i)=>[h,x.c[i]??'#N/D'])]);e.detail.setRows('#det',rows.map(o))});
 ready=(async()=>{if(WEB){base={cajas:[],familias:[],maestro:[]};let last;
-  try{const w=await idb('readonly',s=>s.get('calles'));if(w)setStreets(w);base=await idb('readonly',s=>s.get('tablas'))||base;last=await idb('readonly',s=>s.get('last'))}catch{}
+  try{const w=await idb('readonly',s=>s.get('calles'));if(w)setStreets(w);const t=await idb('readonly',s=>s.get('tablas'));if(t)base=t;last=await idb('readonly',s=>s.get('last'))}catch{}
   if(last?.d?.raw)use(last.d,last.name,last.when);else $('src').textContent='Carga tu Excel para empezar.';return}
   try{
   const nm=['preventa','cajas','familias','maestro'];let got=0;
   const p=await Promise.all(nm.map(async n=>{const r=await fetch(n+'.json');if(!r.ok)throw Error(n);const rd=r.body.getReader(),ch=[];for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;$('src').textContent=`Cargando datos… ${N1.format(got/1e6)} MB`}return JSON.parse(await new Blob(ch).text())}));
   base={raw:sheetRows(p[0]),cajas:p[1],familias:p[2],maestro:p[3]};T=null;
-  try{const w=await idb('readonly',s=>s.get('calles'));if(w)setStreets(w)}catch{}
+  try{const t=await idb('readonly',s=>s.get('tablas'));if(t?.ver===VER)Object.assign(base,{cajas:t.cajas,familias:t.familias,maestro:t.maestro,mod:true})}catch{}
   let last;try{last=await idb('readonly',s=>s.get('last'))}catch{}
-  if(last?.d&&last.ver!==VER){delete last.d.cajas;delete last.d.familias;delete last.d.maestro}
-  last?.d?.raw?use(last.d,last.name,last.when):use(base,'LA_JOYA.xlsx');
+  last?.d?.raw?use(last.d,last.name,last.when):use(base,'LA_JOYA.xlsx');loadStreets();
 }catch(e){$('src').textContent='';say('No se pudieron cargar los datos. Recarga la página.',true);console.error(e)}})();
 }
 
