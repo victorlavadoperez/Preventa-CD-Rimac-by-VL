@@ -495,7 +495,11 @@ const DOH=['Doc.venta','Cliente','supervisor','Material','Cantidad','UM','HL','P
 const plural=(n,u,m)=>`${N0.format(n)} ${n===1?u:m}`,uniq=(l,f)=>[...new Set(l.map(f))];
 function docs(list){const m=new Map;for(const x of list){const k=x.ped+'|'+x.cli;m.has(k)?m.get(k).push(x):m.set(k,[x])}
   return [...m.values()].map(l=>{const x=l[0],t=blank();l.forEach(y=>add(t,y));const mt=uniq(l,y=>y.mat),um=uniq(l,y=>y.r[35]);
-    return [x.ped,x.cliente,x.sup,mt.length===1?mt[0]:mt.length+' materiales',t.caj,um.length===1?um[0]:'Varias',t.hl,t.pal,uniq(l,y=>y.fam).sort().join(', '),x.zon,x.uni,nd(x.c[8]),nd(x.c[9]),x.dis,x.r[30],t.val]})}
+    const row=[x.ped,x.cliente,x.sup,mt.length===1?mt[0]:mt.length+' materiales',t.caj,um.length===1?um[0]:'Varias',t.hl,t.pal,uniq(l,y=>y.fam).sort().join(', '),x.zon,x.uni,nd(x.c[8]),nd(x.c[9]),x.dis,x.r[30],t.val];
+    row.imp=t.imp;row.cid=x.cli;row.nom=x.r[29]||'';return row})}
+// para el Excel (hoja PEDIDOS): cliente y nombre en columnas separadas, y además impuesto y costo total del pedido
+const XDOH=['Doc.venta','Cliente','Nombre del cliente',...DOH.slice(2),'Importe del impuesto','Costo total del pedido'];
+const xdocs=l=>[XDOH,...l.map(r=>[r[0],r.cid??r[1],r.nom??'',...r.slice(2),r.imp||0,(+r[15]||0)+(r.imp||0)])];
 const docHtml=l=>`<thead><tr>${DOH.map((t,i)=>`<th class="${i===2||i>5&&i<13?'r ':''}${DON[i]?'n':''}">${t}</th>`).join('')}</tr></thead><tbody>${l.map(c=>`<tr>${c.map((v,i)=>DON[i]?`<td class="n">${DON[i].format(v)}</td>`:`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody>`;
 let clLines=[],docRows=[];
 function clients(){
@@ -749,11 +753,11 @@ copyBtn('bcopy3',()=>detDocs?[DOH,...detDocs].map(r=>r.map(v=>String(v).replace(
     save(R,`FBL5N calculado corte ${c.split('-').reverse().join('-')}.xlsx`,'RESUMEN',t=>$('gm').textContent=t,[['Deudor','Nombre 1','ZV','Supervisor','No vence','Vencido','Total general'],...R,tot],D,'DETALLE')};
   $('fexp').hidden=$('texp').hidden=$('bdown').hidden=$('bexp').hidden=$('cexp').hidden=$('gexp').hidden=false;
   $('gexp').onclick=()=>save(gRows,('Global por cliente '+({prep:'Prepago ',blq:'Pedidos bloqueados ',deu:'Deuda vencida '}[S.gm]||'')+(S.gcv?S.gcv+' ':'')+(S.sel?selName(S.sel):'').replace(/\+/g,'y').slice(0,60).replace(/[^\p{L}\d ]/gu,'')+ent()).replace(/ +/g,' ').trim()+'.xlsx','GLOBAL',t=>$('gm').textContent=t,[GH,...gRows]);
-  $('cexp').onclick=()=>{const c=S.cv==='cli',note=t=>$('clm').textContent=t;c?save(clRows,`Clientes ${S.sel.n}${ent()}.xlsx`,'CLIENTES',note,[CLH,...clRows]):save(docRows,`Pedidos ${S.sel.n}${ent()}.xlsx`,'PEDIDOS',note,[DOH,...docRows])};
+  $('cexp').onclick=()=>{const c=S.cv==='cli',note=t=>$('clm').textContent=t;c?save(clRows,`Clientes ${S.sel.n}${ent()}.xlsx`,'CLIENTES',note,[CLH,...clRows]):save(docRows,`Pedidos ${S.sel.n}${ent()}.xlsx`,'PEDIDOS',note,xdocs(docRows))};
   $('texp').onclick=()=>{const po={comp:'Pedido completo',parc:'Pedido parcial'}[S.po]||'',nm=['Detalle',tabName(),TABS[S.tab]?po:'',detName.replace(/^Toda la preventa[^·]*/,'')].filter(Boolean).join(' ')||'Detalle',d=[...new Set(detRows.map(x=>x.ent))],note=t=>{$('texpm').textContent=t;$('texpm').hidden=!t};
-    save(detRows,(nm.slice(0,90)+(d.length===1?' '+d[0].replaceAll('/','-'):'')).replace(/\+/g,'y').replace(/[^\p{L}\d -]/gu,'').replace(/ +/g,' ').trim()+'.xlsx','DETALLE',note,null,[DOH,...docs(detRows)],'PEDIDOS')};
+    save(detRows,(nm.slice(0,90)+(d.length===1?' '+d[0].replaceAll('/','-'):'')).replace(/\+/g,'y').replace(/[^\p{L}\d -]/gu,'').replace(/ +/g,' ').trim()+'.xlsx','DETALLE',note,null,xdocs(docs(detRows)),'PEDIDOS')};
   $('bdown').onclick=()=>save(allRows,'Preventa calculada.xlsx','PREVENTA',say);
-  $('bexp').onclick=()=>{const g=detDocs&&[DOH,...detDocs],no=S.sel?.c==='list'&&S.sel.no.length?[misHead(),...missing()]:null,note=t=>$('expm').textContent=t;save(detDocs||detRows,((detDocs&&S.sel?.by!=='ped'?'Pedidos ':detDocs?'':'Detalle ')+detName.replace(/\+/g,'y').slice(0,70).replace(/[^\p{L}\d ]/gu,'')+ent()).replace(/ +/g,' ').trim()+'.xlsx',detDocs?'PEDIDOS':'DETALLE',note,g,no)};
+  $('bexp').onclick=()=>{const g=detDocs&&xdocs(detDocs),no=S.sel?.c==='list'&&S.sel.no.length?[misHead(),...missing()]:null,note=t=>$('expm').textContent=t;save(detDocs||detRows,((detDocs&&S.sel?.by!=='ped'?'Pedidos ':detDocs?'':'Detalle ')+detName.replace(/\+/g,'y').slice(0,70).replace(/[^\p{L}\d ]/gu,'')+ent()).replace(/ +/g,' ').trim()+'.xlsx',detDocs?'PEDIDOS':'DETALLE',note,g,no)};
 })().catch(()=>{});
 // ---- calles incluidas: [nombres],[clase,nombre,x,y,dx,dy…] en 1e-5 grados
 async function loadStreets(){if(WEB||ST)return;try{$('stbtn').hidden=true;$('stmsg').textContent='Cargando calles y avenidas…';
