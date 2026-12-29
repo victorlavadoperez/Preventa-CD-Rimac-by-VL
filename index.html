@@ -399,7 +399,7 @@ const find=(l,s)=>{const q=norm(s);return q?l.filter(x=>norm(x.ped+' '+x.cliente
 // ---- global por cliente: suma todos los pedidos de cada cliente con la misma selección del detalle.
 // Pestañas: todos, clientes prepago (lista cargada) y pedidos bloqueados (columna S = ST con "C").
 let GH=[],GF={},gRows=[];
-const gFull=()=>[[...GH,'dia_b2p','dia_o2p'],...gRows.map(r=>[...r,...r.dias])]; // Excel y Copiar datos llevan además los días de ruta
+const gFull=()=>[[...GH,'dia_b2p','dia_o2p'],...gRows.map(r=>[...r.map(v=>typeof v==='string'?v.replace(/\n/g,', '):v),...r.dias])]; // Excel y Copiar datos llevan además los días de ruta
 let PDEF=(window.PREP_DEF||[]).map(r=>[r[0],r[1],'','']); // lista prepago por defecto (en GitHub: solo código y status)
 const prepMap=()=>{if(base&&((base.prep?.length&&base.prepV!==2)||!base.prep?.length)&&PDEF.length){base.prep=PDEF;base.prepV=2} // lista vieja (pudo leerse mal): se descarta
   const p=base?.prep||[];if(prepMap.k!==p){prepMap.k=p;prepMap.m=new Map(p.map(r=>[r[0],r]))}return prepMap.m};
